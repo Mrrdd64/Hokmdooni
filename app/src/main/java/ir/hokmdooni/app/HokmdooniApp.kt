@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import ir.hokmdooni.core.data.PlayerRepository
 import ir.hokmdooni.core.data.TeamListItem
 import ir.hokmdooni.core.data.TeamRepository
+import ir.hokmdooni.core.data.FinanceRepository
+import ir.hokmdooni.core.data.TrophyRepository
 import ir.hokmdooni.core.game.HokmHandType
 import ir.hokmdooni.core.game.HokmMatchState
 import ir.hokmdooni.core.game.HokmRules
@@ -27,17 +29,24 @@ import ir.hokmdooni.core.game.recordHand
 import ir.hokmdooni.feature.home.HomeScreen
 import ir.hokmdooni.feature.players.PlayersScreen
 import ir.hokmdooni.feature.teams.TeamsScreen
+import ir.hokmdooni.feature.finance.FinanceScreen
+import ir.hokmdooni.feature.trophies.TrophiesScreen
+import kotlinx.coroutines.launch
+import java.util.UUID
 
 private enum class Tab(val title: String, val icon: String) {
     HOME("خانه", "🏠"), GAME("بازی", "🃏"), PLAYERS("بازیکنان", "👥"),
-    TEAMS("تیم‌ها", "🤝"), UPDATE("بروزرسانی", "⬆️")
+    TEAMS("تیم‌ها", "🤝"), FINANCE("حساب‌وکتاب", "🪙"), TROPHIES("جام‌ها", "🏆"), UPDATE("بروزرسانی", "⬆️")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamRepository) {
+fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamRepository, financeRepository: FinanceRepository, trophyRepository: TrophyRepository) {
     var selectedTab by remember { mutableStateOf(Tab.HOME) }
     var match by remember { mutableStateOf(HokmMatchState()) }
+    var matchAmount by remember { mutableStateOf("0") }
+    var matchId by remember { mutableStateOf(UUID.randomUUID().toString()) }
+    val scope = rememberCoroutineScope()
     val teams by teamRepository.teams.collectAsState(initial = emptyList())
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(
@@ -67,20 +76,47 @@ fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamReposit
             ) { tab ->
                 when (tab) {
                     Tab.HOME -> HomeScreen(
-                        onStartGame = { match = HokmMatchState(); selectedTab = Tab.GAME },
+                        onStartGame = { match = HokmMatchState(); matchId = UUID.randomUUID().toString(); matchAmount = "0"; selectedTab = Tab.GAME },
                         onOpenPlayers = { selectedTab = Tab.PLAYERS },
                         onOpenTeams = { selectedTab = Tab.TEAMS },
-                        onOpenFinance = { selectedTab = Tab.TEAMS },
-                        onOpenTournament = { selectedTab = Tab.TEAMS }
+                        onOpenFinance = { selectedTab = Tab.FINANCE },
+                        onOpenTournament = { selectedTab = Tab.TROPHIES }
                     )
                     Tab.GAME -> GameScreen(
                         state = match,
                         teams = teams,
-                        onHandWon = { team, type -> match = match.recordHand(team, type, HokmRules()) },
-                        onNewMatch = { match = HokmMatchState() }
+                        amount = matchAmount,
+                        onAmountChange = { matchAmount = it },
+                        onHandWon = { team, type, blueId, blueName, orangeId, orangeName ->
+                            val next = match.recordHand(team, type, HokmRules())
+                            match = next
+                            scope.launch {
+                                val winningId = if (team == HokmTeam.BLUE) blueId else orangeId
+                                val losingId = if (team == HokmTeam.BLUE) orangeId else blueId
+                                val winningName = if (team == HokmTeam.BLUE) blueName else orangeName
+                                val losingName = if (team == HokmTeam.BLUE) orangeName else blueName
+                                if (type == HokmHandType.KOT) trophyRepository.award(matchId, winningId, winningName, "KOT", losingId, losingName)
+                                if (type == HokmHandType.HAKEM_KOT) trophyRepository.award(matchId, winningId, winningName, "HAKEM_KOT", losingId, losingName)
+                                if (next.winner != null) {
+                                    val winnerId = if (next.winner == HokmTeam.BLUE) blueId else orangeId
+                                    val loserId = if (next.winner == HokmTeam.BLUE) orangeId else blueId
+                                    val winnerName = if (next.winner == HokmTeam.BLUE) blueName else orangeName
+                                    val loserName = if (next.winner == HokmTeam.BLUE) orangeName else blueName
+                                    if ((next.blueScore == 7 && next.orangeScore == 0) || (next.orangeScore == 7 && next.blueScore == 0)) {
+                                        trophyRepository.award(matchId, loserId, loserName, "CARROT", winnerId, winnerName)
+                                    }
+                                    matchAmount.toLongOrNull()?.takeIf { it > 0 }?.let {
+                                        financeRepository.settleMatch(matchId, winnerId, winnerName, loserId, loserName, it)
+                                    }
+                                }
+                            }
+                        },
+                        onNewMatch = { match = HokmMatchState(); matchId = UUID.randomUUID().toString(); matchAmount = "0" }
                     )
                     Tab.PLAYERS -> PlayersScreen(playerRepository)
                     Tab.TEAMS -> TeamsScreen(teamRepository, playerRepository)
+                    Tab.FINANCE -> FinanceScreen(financeRepository)
+                    Tab.TROPHIES -> TrophiesScreen(trophyRepository)
                     Tab.UPDATE -> ReleaseUpdaterCard()
                 }
             }
@@ -92,7 +128,9 @@ fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamReposit
 private fun GameScreen(
     state: HokmMatchState,
     teams: List<TeamListItem>,
-    onHandWon: (HokmTeam, HokmHandType) -> Unit,
+    amount: String,
+    onAmountChange: (String) -> Unit,
+    onHandWon: (HokmTeam, HokmHandType, Long, String, Long, String) -> Unit,
     onNewMatch: () -> Unit
 ) {
     var selectedHandType by remember { mutableStateOf(HokmHandType.SINGLE) }
@@ -132,6 +170,14 @@ private fun GameScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("امتیاز بازی", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        OutlinedTextField(
+                            value = amount,
+                            onValueChange = { onAmountChange(it.filter(Char::isDigit)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("مبلغ کل بازی به تومان") },
+                            supportingText = { Text("پس از پایان بازی، برنده طلبکار و بازنده بدهکار می‌شود.") },
+                            singleLine = true
+                        )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             ScorePanel(blueTeam?.name ?: "تیم اول", state.blueScore, "🔵", Modifier.weight(1f))
                             ScorePanel(orangeTeam?.name ?: "تیم دوم", state.orangeScore, "🟠", Modifier.weight(1f))
@@ -153,12 +199,12 @@ private fun GameScreen(
                         }
                     }
                     Text("کدام تیم برنده شد؟", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Button(onClick = { onHandWon(HokmTeam.BLUE, selectedHandType) }, modifier = Modifier.fillMaxWidth(),
+                    Button(onClick = { onHandWon(HokmTeam.BLUE, selectedHandType, blueTeam!!.id, blueTeam.name, orangeTeam!!.id, orangeTeam.name) }, modifier = Modifier.fillMaxWidth(),
                         enabled = blueTeam != null && orangeTeam != null && blueTeam.id != orangeTeam.id,
                         shape = RoundedCornerShape(18.dp)) {
                         Text("${blueTeam?.name ?: "تیم اول"} · ${selectedHandType.points} امتیاز", Modifier.padding(vertical = 7.dp))
                     }
-                    Button(onClick = { onHandWon(HokmTeam.ORANGE, selectedHandType) }, modifier = Modifier.fillMaxWidth(),
+                    Button(onClick = { onHandWon(HokmTeam.ORANGE, selectedHandType, blueTeam!!.id, blueTeam.name, orangeTeam!!.id, orangeTeam.name) }, modifier = Modifier.fillMaxWidth(),
                         enabled = blueTeam != null && orangeTeam != null && blueTeam.id != orangeTeam.id,
                         shape = RoundedCornerShape(18.dp)) {
                         Text("${orangeTeam?.name ?: "تیم دوم"} · ${selectedHandType.points} امتیاز", Modifier.padding(vertical = 7.dp))
