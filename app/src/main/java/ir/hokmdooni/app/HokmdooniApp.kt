@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -15,11 +14,13 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import ir.hokmdooni.core.data.PlayerRepository
 import ir.hokmdooni.core.game.HokmMatchState
 import ir.hokmdooni.core.game.HokmRules
 import ir.hokmdooni.core.game.HokmTeam
 import ir.hokmdooni.core.game.recordHand
 import ir.hokmdooni.feature.home.HomeScreen
+import ir.hokmdooni.feature.players.PlayersScreen
 
 private enum class Tab(val title: String, val icon: String) {
     HOME("خانه", "🏠"), GAME("بازی", "🃏"), PLAYERS("بازیکنان", "👥"), MORE("بیشتر", "☰")
@@ -27,7 +28,7 @@ private enum class Tab(val title: String, val icon: String) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HokmdooniApp() {
+fun HokmdooniApp(playerRepository: PlayerRepository) {
     var selectedTab by remember { mutableStateOf(Tab.HOME) }
     var match by remember { mutableStateOf(HokmMatchState()) }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -67,7 +68,7 @@ fun HokmdooniApp() {
                     Tab.GAME -> GameScreen(match,
                         onHandWon = { team -> match = match.recordHand(team, HokmRules(7)) },
                         onNewMatch = { match = HokmMatchState() })
-                    Tab.PLAYERS -> PlaceholderScreen("بازیکنان", "مدیریت پروفایل چهار بازیکن در مرحله بعد ساخته می‌شود.", "👥")
+                    Tab.PLAYERS -> PlayersScreen(playerRepository)
                     Tab.MORE -> MoreScreen()
                 }
             }
