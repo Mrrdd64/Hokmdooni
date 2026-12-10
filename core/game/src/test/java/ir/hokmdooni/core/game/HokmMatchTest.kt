@@ -47,7 +47,7 @@ class HokmMatchTest {
         assertTrue(state.overtimeEnabled)
         assertEquals(8, state.targetScore)
         state = state.recordHand(HokmTeam.ORANGE)
-        assertEquals(HokmTeam.ORANGE, state.winner)
+        assertNull(state.winner)
         assertEquals(7, state.orangeScore)
         assertFalse(state.isFinished)
     }
