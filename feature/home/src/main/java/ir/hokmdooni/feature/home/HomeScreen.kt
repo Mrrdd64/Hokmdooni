@@ -46,6 +46,8 @@ fun HomeScreen(
         infiniteRepeatable(tween(2300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "hero-tilt")
     val floatY by motion.animateFloat(0f, -8f,
         infiniteRepeatable(tween(1700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "hero-float")
+    val playPulse by motion.animateFloat(1f, 1.025f,
+        infiniteRepeatable(tween(1150, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "play-idle-pulse")
     LazyColumn(Modifier.fillMaxSize().background(Cream),
         contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(17.dp)) {
@@ -90,7 +92,7 @@ fun HomeScreen(
                     }
                     Text("آماده‌ای\nقهرمان؟",color=Color.White,style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Black)
                     Text("چهار بازیکن، دو تیم، یک جام طلایی",color=Color(0xFFE8E5FF),style=MaterialTheme.typography.bodySmall)
-                    Button(onClick=onStartGame,modifier=Modifier.height(52.dp),
+                    Button(onClick=onStartGame,modifier=Modifier.height(52.dp).graphicsLayer { scaleX=playPulse; scaleY=playPulse },
                         shape=RoundedCornerShape(18.dp),colors=ButtonDefaults.buttonColors(containerColor=Orange,contentColor=Navy),
                         elevation=ButtonDefaults.buttonElevation(defaultElevation=7.dp,pressedElevation=1.dp),
                         contentPadding=PaddingValues(horizontal=21.dp,vertical=10.dp)) {
