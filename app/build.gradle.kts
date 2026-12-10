@@ -20,8 +20,8 @@ android {
         applicationId = productApplicationId
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.4.0"
         manifestPlaceholders["appLabel"] = productName
         buildConfigField("String", "PRODUCT_NAME", "\"$escapedProductName\"")
     }
