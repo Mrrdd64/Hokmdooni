@@ -24,5 +24,17 @@ class TeamRepository(private val database: HokmDatabase) {
         }
     }
 
+    suspend fun updateTeamStats(teamId: Long, name: String, kot: Int, hakimKot: Int, carrot: Int, hands: Int, games: Int) {
+        val cleanName = name.trim()
+        require(cleanName.isNotEmpty()) { "نام تیم را وارد کن." }
+        require(cleanName.length <= 40) { "نام تیم نباید بیشتر از ۴۰ نویسه باشد." }
+        require(listOf(kot, hakimKot, carrot, hands, games).all { it >= 0 }) { "آمار نمی‌تواند منفی باشد." }
+        val current = teamDao.getTeam(teamId) ?: error("تیم پیدا نشد.")
+        teamDao.updateTeam(current.copy(name = cleanName, kotWins = kot, hakimKotWins = hakimKot,
+            carrotWins = carrot, handsWon = hands, gamesWon = games))
+    }
+
+    suspend fun recordHandWon(teamId: Long) = teamDao.incrementHandWin(teamId)
+    suspend fun recordGameWon(teamId: Long) = teamDao.incrementGameWin(teamId)
     suspend fun deleteTeam(teamId: Long) = teamDao.deleteTeam(teamId)
 }
