@@ -45,8 +45,7 @@ abstract class HokmDatabase : RoomDatabase() {
                     context.applicationContext,
                     HokmDatabase::class.java,
                     "hokmdooni.db"
-                    .addMigrations(MIGRATION_1_2)
-                ).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
             }
     }
 }
