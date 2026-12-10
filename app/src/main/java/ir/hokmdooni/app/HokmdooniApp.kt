@@ -234,22 +234,22 @@ private fun GameScreen(
                             )
                             Text("کدام تیم این دست را برد؟", fontWeight = FontWeight.Bold)
                             WinnerTeamButton(blueTeam!!.name, Color(0xFF39A9F5), validTeams && validAmount) {
-                                celebrationWinnerName = blueTeam.name
+                                celebrationWinnerName = blueTeam!!.name
                                 celebration = when (selectedHandType) {
                                     HokmHandType.SINGLE -> CelebrationKind.HAND
                                     HokmHandType.KOT -> CelebrationKind.KOT
                                     HokmHandType.HAKEM_KOT -> CelebrationKind.HAKEM_KOT
                                 }
-                                onHandWon(HokmTeam.BLUE, selectedHandType, blueTeam.id, blueTeam.name, orangeTeam!!.id, orangeTeam.name)
+                                onHandWon(HokmTeam.BLUE, selectedHandType, blueTeam.id, blueTeam!!.name, orangeTeam!!.id, orangeTeam!!.name)
                             }
                             WinnerTeamButton(orangeTeam!!.name, Color(0xFFFF9748), validTeams && validAmount) {
-                                celebrationWinnerName = orangeTeam.name
+                                celebrationWinnerName = orangeTeam!!.name
                                 celebration = when (selectedHandType) {
                                     HokmHandType.SINGLE -> CelebrationKind.HAND
                                     HokmHandType.KOT -> CelebrationKind.KOT
                                     HokmHandType.HAKEM_KOT -> CelebrationKind.HAKEM_KOT
                                 }
-                                onHandWon(HokmTeam.ORANGE, selectedHandType, blueTeam!!.id, blueTeam.name, orangeTeam.id, orangeTeam.name)
+                                onHandWon(HokmTeam.ORANGE, selectedHandType, blueTeam!!.id, blueTeam!!.name, orangeTeam.id, orangeTeam!!.name)
                             }
                             Text("تک = ۱  ·  کُت = ۲  ·  حاکم‌کُتی = ۳ امتیاز",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
