@@ -13,8 +13,12 @@ android {
     }
 }
 
+val roomSchemaDir = layout.projectDirectory.dir("schemas").asFile.apply {
+    mkdirs()
+}
+
 ksp {
-    arg("room.schemaLocation", "$" + "projectDir/schemas")
+    arg("room.schemaLocation", roomSchemaDir.absolutePath)
 }
 
 dependencies {
