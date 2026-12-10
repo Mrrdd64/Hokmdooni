@@ -40,8 +40,8 @@ fun PlayersScreen(repository: PlayerRepository) {
             Button(onClick = { showAddDialog = true }, shape = RoundedCornerShape(15.dp)) { Text("افزودن +") }
         }
 
-        Surface(color = Color(0xFF1B2942), shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(1.dp, Color(0xFF354A67))) {
+        Surface(color = Color(0xFFFFFBFF), shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, Color(0xFFF2C6DE))) {
             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("⭐", style = MaterialTheme.typography.headlineMedium)
@@ -55,7 +55,7 @@ fun PlayersScreen(repository: PlayerRepository) {
 
         if (players.isEmpty()) {
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF263753))) {
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFE6F2))) {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text("🎭", style = MaterialTheme.typography.displayMedium)
@@ -96,12 +96,12 @@ fun PlayersScreen(repository: PlayerRepository) {
 @Composable
 private fun PlayerRow(player: PlayerEntity, onDelete: () -> Unit) {
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2942)),
-        border = BorderStroke(1.dp, Color(0xFF354A67)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBFF)),
+        border = BorderStroke(1.dp, Color(0xFFF2C6DE)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(48.dp).background(Brush.linearGradient(listOf(Color(0xFF4D83B5), Color(0xFF294766))), CircleShape),
+            Box(Modifier.size(48.dp).background(Brush.linearGradient(listOf(Color(0xFFFF9BC8), Color(0xFF8C58D8))), CircleShape),
                 contentAlignment = Alignment.Center) { Text("👤", style = MaterialTheme.typography.titleLarge) }
             Column(Modifier.weight(1f)) {
                 Text(player.name, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
