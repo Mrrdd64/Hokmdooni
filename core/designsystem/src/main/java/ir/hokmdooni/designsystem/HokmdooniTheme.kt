@@ -8,36 +8,36 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
-private val Night = Color(0xFF101A2D)
-private val Panel = Color(0xFF1B2942)
-private val PanelRaised = Color(0xFF263753)
-private val Gold = Color(0xFFFFC857)
-private val GoldSoft = Color(0xFFFFE3A0)
-private val Mint = Color(0xFF57D6B0)
-private val Coral = Color(0xFFFF806B)
-private val Ink = Color(0xFFF5F2EA)
-private val Muted = Color(0xFFB4C0D3)
+private val Night = Color(0xFF18052F)
+private val Panel = Color(0xFF2A1048)
+private val PanelRaised = Color(0xFF3B195F)
+private val Gold = Color(0xFFFFD21F)
+private val GoldSoft = Color(0xFFFFE98A)
+private val Mint = Color(0xFFFF8B24)
+private val Coral = Color(0xFFFF6B32)
+private val Ink = Color(0xFFFFF8EE)
+private val Muted = Color(0xFFD4C1E8)
 
 private val GameColors = darkColorScheme(
     primary = Gold,
     onPrimary = Color(0xFF34230A),
     primaryContainer = Color(0xFF60491D),
     onPrimaryContainer = GoldSoft,
-    secondary = Color(0xFF78B8FF),
-    onSecondary = Color(0xFF092747),
-    secondaryContainer = Color(0xFF244B70),
-    onSecondaryContainer = Color(0xFFD8EAFF),
+    secondary = Color(0xFFD34BFF),
+    onSecondary = Color(0xFF2A063F),
+    secondaryContainer = Color(0xFF632080),
+    onSecondaryContainer = Color(0xFFFFDFFF),
     tertiary = Mint,
     onTertiary = Color(0xFF06382D),
-    tertiaryContainer = Color(0xFF145545),
-    onTertiaryContainer = Color(0xFFBDF7E7),
+    tertiaryContainer = Color(0xFF7A3A13),
+    onTertiaryContainer = Color(0xFFFFE0B8),
     background = Night,
     onBackground = Ink,
     surface = Panel,
     onSurface = Ink,
     surfaceVariant = PanelRaised,
     onSurfaceVariant = Muted,
-    outline = Color(0xFF536681),
+    outline = Color(0xFF8A5EAA),
     error = Coral,
     onError = Color(0xFF3B100A)
 )
