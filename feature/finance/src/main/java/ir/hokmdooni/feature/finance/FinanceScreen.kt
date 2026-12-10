@@ -44,7 +44,7 @@ fun FinanceScreen(repository: FinanceRepository) {
         Text("تاریخچه تسویه‌ها", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         if (entries.isEmpty()) Text("تراکنشی ثبت نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(entries.distinctBy { it.settlementId }, key = { it.settlementId }) { entry ->
+            items(entries, key = { it.settlementId + ":" + it.teamId }) { entry ->
                 Card {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(entry.description + " · " + entry.teamName, fontWeight = FontWeight.Bold)
