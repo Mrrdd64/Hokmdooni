@@ -87,6 +87,7 @@ internal fun GameCelebrationOverlay(kind: CelebrationKind, teamName: String, onD
         onDismiss()
     }
     val scale by animateFloatAsState(if(shown) 1f else .55f, tween(600), label="celebration-scale")
+    val particleProgress by animateFloatAsState(if(shown) 1f else 0f, tween(1100), label="particle-burst")
     val title = when(kind) {
         CelebrationKind.HAND -> "برد این دست!"
         CelebrationKind.KOT -> "کُت!"
@@ -111,16 +112,55 @@ internal fun GameCelebrationOverlay(kind: CelebrationKind, teamName: String, onD
                     val c=androidx.compose.ui.geometry.Offset(size.width/2f,size.height*.58f)
                     val palette=listOf(Color(0xFFFF6B81),Color(0xFFFFAD42),Color(0xFF59C7F5),Color(0xFF9875E8),Color(0xFF66DDAA))
                     for(i in 0 until 34) {
-                        val a=i*.61f; val r=30f+(i%7)*13f
-                        drawCircle(palette[i%palette.size],3.2f+(i%3),androidx.compose.ui.geometry.Offset(c.x+kotlin.math.cos(a)*r,c.y+kotlin.math.sin(a)*r*.72f))
+                        val angle=i*.61f
+                        val radius=(22f+(i%7)*10f)+particleProgress*62f
+                        val fade=1f-particleProgress*.55f
+                        drawCircle(palette[i%palette.size],radius= (3.2f+(i%3))*fade,
+                            center=androidx.compose.ui.geometry.Offset(c.x+kotlin.math.cos(angle)*radius,c.y+kotlin.math.sin(angle)*radius*.72f),
+                            alpha=fade)
                     }
-                    val cup=Path().apply { moveTo(c.x-26,c.y-36); lineTo(c.x+26,c.y-36); lineTo(c.x+20,c.y+5); quadraticTo(c.x,c.y+25,c.x-20,c.y+5); close() }
-                    drawPath(cup,trophyColor)
-                    drawLine(Color(0xFF8A5527),androidx.compose.ui.geometry.Offset(c.x-36,c.y-28),androidx.compose.ui.geometry.Offset(c.x-20,c.y+2),6f)
-                    drawLine(Color(0xFF8A5527),androidx.compose.ui.geometry.Offset(c.x+36,c.y-28),androidx.compose.ui.geometry.Offset(c.x+20,c.y+2),6f)
-                    drawLine(Color(0xFF8A5527),androidx.compose.ui.geometry.Offset(c.x,c.y+20),androidx.compose.ui.geometry.Offset(c.x,c.y+37),7f)
-                    drawLine(Color(0xFF8A5527),androidx.compose.ui.geometry.Offset(c.x-20,c.y+39),androidx.compose.ui.geometry.Offset(c.x+20,c.y+39),7f)
-                    drawCircle(Color.White.copy(alpha=.4f),38f,c,style=Stroke(2f))
+                    if(kind==CelebrationKind.HAKEM_KOT) {
+                        drawCircle(Color(0xFFB69AFF).copy(alpha=.85f),radius=42f+particleProgress*13f,center=c,style=Stroke(3f))
+                        drawCircle(Color(0xFFFFD978).copy(alpha=.7f),radius=53f+particleProgress*18f,center=c,style=Stroke(2f))
+                        val crown=Path().apply {
+                            moveTo(c.x-37f,c.y+19f); lineTo(c.x-30f,c.y-24f); lineTo(c.x-10f,c.y-5f)
+                            lineTo(c.x,c.y-38f); lineTo(c.x+12f,c.y-5f); lineTo(c.x+31f,c.y-24f)
+                            lineTo(c.x+38f,c.y+19f); close()
+                        }
+                        drawPath(crown,Color(0xFFFFD978))
+                        drawRect(Color(0xFFFFD978),topLeft=androidx.compose.ui.geometry.Offset(c.x-38f,c.y+20f),
+                            size=androidx.compose.ui.geometry.Size(76f,9f))
+                    } else if(kind==CelebrationKind.HAND) {
+                        val star=Path().apply {
+                            for(i in 0 until 10) {
+                                val angle=(-Math.PI/2.0+i*Math.PI/5.0).toFloat()
+                                val radius=if(i%2==0) 37f else 17f
+                                val x=c.x+kotlin.math.cos(angle)*radius
+                                val y=c.y+kotlin.math.sin(angle)*radius
+                                if(i==0) moveTo(x,y) else lineTo(x,y)
+                            }
+                            close()
+                        }
+                        drawPath(star,Color(0xFFFFE08A))
+                    } else {
+                        val cupScale=if(kind==CelebrationKind.MATCH) 1.18f else 1f
+                        val cup=Path().apply {
+                            moveTo(c.x-26f*cupScale,c.y-36f*cupScale)
+                            lineTo(c.x+26f*cupScale,c.y-36f*cupScale)
+                            lineTo(c.x+20f*cupScale,c.y+5f*cupScale)
+                            quadraticTo(c.x,c.y+25f*cupScale,c.x-20f*cupScale,c.y+5f*cupScale)
+                            close()
+                        }
+                        drawPath(cup,trophyColor)
+                        drawLine(Color(0xFF8A5527),androidx.compose.ui.geometry.Offset(c.x-36f,c.y-28f),
+                            androidx.compose.ui.geometry.Offset(c.x-20f,c.y+2f),6f)
+                        drawLine(Color(0xFF8A5527),androidx.compose.ui.geometry.Offset(c.x+36f,c.y-28f),
+                            androidx.compose.ui.geometry.Offset(c.x+20f,c.y+2f),6f)
+                        drawLine(Color(0xFF8A5527),androidx.compose.ui.geometry.Offset(c.x,c.y+20f),
+                            androidx.compose.ui.geometry.Offset(c.x,c.y+37f),7f)
+                        drawLine(Color(0xFF8A5527),androidx.compose.ui.geometry.Offset(c.x-20f,c.y+39f),
+                            androidx.compose.ui.geometry.Offset(c.x+20f,c.y+39f),7f)
+                    }
                 }
                 Text(title, color=Color(0xFF34405C), style=MaterialTheme.typography.headlineMedium, fontWeight=FontWeight.Black)
                 Text(teamName, color=Color(0xFF5C6680), style=MaterialTheme.typography.titleLarge, fontWeight=FontWeight.Bold)
