@@ -21,12 +21,12 @@ interface PlayerDao {
     suspend fun deletePlayer(playerId: Long)
 }
 
-data class TeamListItem(val id: Long, val name: String, val memberNames: String)
+data class TeamListItem(val id: Long, val name: String, val memberNames: String, val kotWins: Int, val hakimKotWins: Int, val carrotWins: Int, val handsWon: Int, val gamesWon: Int)
 
 @Dao
 interface TeamDao {
     @Query("""
-        SELECT teams.id AS id, teams.name AS name,
+        SELECT teams.id AS id, teams.name AS name, teams.kotWins AS kotWins, teams.hakimKotWins AS hakimKotWins, teams.carrotWins AS carrotWins, teams.handsWon AS handsWon, teams.gamesWon AS gamesWon,
         COALESCE((SELECT group_concat(players.name, '، ')
           FROM team_members INNER JOIN players ON players.id = team_members.playerId
           WHERE team_members.teamId = teams.id ORDER BY team_members.seat), '') AS memberNames
