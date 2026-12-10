@@ -180,12 +180,12 @@ private fun GameScreen(
             }
         }
         if (teams.size < 2) {
-            Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF123F35))) {
+            Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF7651C8))) {
                 Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     IconArtwork("trophy", tint = Color(0xFFFFD98A), size = 48.dp)
                     Text("بازی هنوز آماده نیست", color = Color.White, style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Black)
-                    Text("اول دو تیم دونفره بساز تا بازی شروع شود.", color = Color(0xFFD8EEE4))
+                    Text("اول دو تیم دونفره بساز تا بازی شروع شود.", color = Color(0xFFF3E8FF))
                     Button(onClick = onNewMatch) { Text("آماده‌سازی بازی") }
                 }
             }
@@ -365,13 +365,13 @@ private fun MoreScreen(onTeams: () -> Unit, onFinance: () -> Unit, onTrophies: (
             MoreTile("جام‌ها", "کُت، حاکم‌کُت و هویج", "trophy", Color(0xFFB94D70), Modifier.weight(1f), onTrophies)
             MoreTile("بروزرسانی", "دریافت نسخه جدید", "update", Color(0xFF5376C9), Modifier.weight(1f), onUpdate)
         }
-        Surface(color = Color(0xFF123F35), shape = RoundedCornerShape(24.dp)) {
+        Surface(color = Color(0xFF7651C8), shape = RoundedCornerShape(24.dp)) {
             Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 IconArtwork("crown", tint = Color(0xFFFFD98A), size = 42.dp)
                 Column {
                     Text("حکم‌دونی؛ دورهمی ادامه دارد", color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("اطلاعات بازی‌ها روی همین دستگاه نگهداری می‌شود.", color = Color(0xFFD8EEE4),
+                    Text("اطلاعات بازی‌ها روی همین دستگاه نگهداری می‌شود.", color = Color(0xFFF3E8FF),
                         style = MaterialTheme.typography.bodySmall)
                 }
             }
