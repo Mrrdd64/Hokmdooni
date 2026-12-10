@@ -8,6 +8,7 @@ android {
 }
 dependencies {
     implementation(project(":core:data"))
+    implementation(project(":feature:teams"))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)

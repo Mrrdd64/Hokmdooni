@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         val playerRepository = PlayerRepository(database.playerDao())
         val teamRepository = TeamRepository(database)
         val financeRepository = ir.hokmdooni.core.data.FinanceRepository(database)
-        val trophyRepository = ir.hokmdooni.core.data.TrophyRepository(database.trophyDao())
+        val trophyRepository = ir.hokmdooni.core.data.TrophyRepository(database)
         setContent {
             HokmdooniTheme {
                 HokmdooniApp(playerRepository, teamRepository, financeRepository, trophyRepository)
