@@ -1,16 +1,10 @@
-# Changelog
+# تغییرات حکم‌دونی
 
-## 0.7.0
+## 0.1.0 - پایه توسعه
 
-- Finalize the MIT-licensed, fork-ready product foundation.
-- Centralize product identity, branding, update destination and compile-time module selection.
-- Mask API keys in the provider editor by default, with an explicit reveal control.
-- Require HTTPS for AI provider requests and reject redirects to prevent credentials being forwarded to another endpoint.
-- Enforce the 10 MiB attachment limit while streaming file reads, before the full file is allocated in memory.
-- Correct and clarify AI Core documentation for encrypted single-thread chat history and current feature limitations.
-- Keep the existing RSLAPP application ID and release signing identity so this version can update an existing installation.
-
-## 0.6.0
-
-- Expanded AI Core with OpenAI Chat Completions, Anthropic Messages and Google Gemini protocols.
-- Added provider/model discovery, capability metadata, encrypted local chat history and compile-time module selection.
+- ایجاد هویت مستقل حکم‌دونی و شناسه Android اختصاصی.
+- حذف ماژول‌ها و وابستگی‌های هوش مصنوعی از ساخت محصول.
+- ایجاد تم شاد و بازی‌محور و داشبورد متحرک.
+- ایجاد موتور مستقل امتیازدهی حکم با هدف ۷ امتیاز.
+- افزودن آزمون‌های واحد برای قوانین پایه مسابقه.
+- ایجاد CI و مسیر انتشار مستقل در GitHub Actions.

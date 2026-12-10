@@ -1,4 +1,4 @@
-name: Android CI
+name: Hokmdooni Android CI
 
 on:
   push:
@@ -11,22 +11,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-ci-${{ github.ref }}
+  group: hokmdooni-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build and test (${{ matrix.product }})
+    name: Build and test Hokmdooni
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - product: full
-            modules: home,ai,updates,settings
-          - product: minimal
-            modules: home,settings
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,15 +29,14 @@ jobs:
           java-version: "17"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+      - name: Run game engine tests
+        run: ./gradlew :core:game:test
       - name: Build debug APK
-        run: ./gradlew -PPRODUCT_MODULES="${{ matrix.modules }}" :app:assembleDebug
-      - name: Run unit tests
-        run: ./gradlew -PPRODUCT_MODULES="${{ matrix.modules }}" :app:testDebugUnitTest
+        run: ./gradlew :app:assembleDebug
       - name: Upload debug APK
-        if: matrix.product == 'full'
         uses: actions/upload-artifact@v4
         with:
-          name: rslapp-debug-apk
+          name: hokmdooni-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

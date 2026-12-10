@@ -1,2 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">RSLAPP</string></resources>
+<resources>
+    <string name="app_name">حکم‌دونی</string>
+</resources>
