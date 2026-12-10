@@ -175,8 +175,9 @@ private fun GameScreen(
                             onValueChange = { onAmountChange(it.filter(Char::isDigit)) },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("مبلغ کل بازی به تومان") },
-                            supportingText = { Text("پس از پایان بازی، برنده طلبکار و بازنده بدهکار می‌شود.") },
-                            singleLine = true
+                            supportingText = { Text(if (state.handsPlayed == 0) "مبلغ را پیش از شروع دست اول تعیین کن؛ بعد از آن ثابت می‌ماند." else "مبلغ بازی پس از شروع قابل تغییر نیست.") },
+                            singleLine = true,
+                            enabled = state.handsPlayed == 0
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             ScorePanel(blueTeam?.name ?: "تیم اول", state.blueScore, "🔵", Modifier.weight(1f))
@@ -200,7 +201,7 @@ private fun GameScreen(
                     }
                     Text("کدام تیم برنده شد؟", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Button(onClick = { onHandWon(HokmTeam.BLUE, selectedHandType, blueTeam!!.id, blueTeam.name, orangeTeam!!.id, orangeTeam.name) }, modifier = Modifier.fillMaxWidth(),
-                        enabled = blueTeam != null && orangeTeam != null && blueTeam.id != orangeTeam.id,
+                        enabled = blueTeam != null && orangeTeam != null && blueTeam.id != orangeTeam.id && amount.toLongOrNull() != null && amount.toLong() > 0,
                         shape = RoundedCornerShape(18.dp)) {
                         Text("${blueTeam?.name ?: "تیم اول"} · ${selectedHandType.points} امتیاز", Modifier.padding(vertical = 7.dp))
                     }
