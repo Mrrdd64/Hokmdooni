@@ -50,6 +50,7 @@ private enum class Tab(val title: String, val icon: String) {
 @Composable
 fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamRepository, financeRepository: FinanceRepository, trophyRepository: TrophyRepository) {
     var selectedTab by remember { mutableStateOf(Tab.HOME) }
+    var teamToOpen by remember { mutableStateOf<Long?>(null) }
     var match by remember { mutableStateOf(HokmMatchState()) }
     var matchAmount by remember { mutableStateOf("0") }
     var matchId by remember { mutableStateOf(UUID.randomUUID().toString()) }
@@ -102,6 +103,7 @@ fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamReposit
                                 val losingId = if (team == HokmTeam.BLUE) orangeId else blueId
                                 val winningName = if (team == HokmTeam.BLUE) blueName else orangeName
                                 val losingName = if (team == HokmTeam.BLUE) orangeName else blueName
+                                teamRepository.recordHandWon(winningId)
                                 val handAwardId = "$matchId-hand-${next.handsPlayed}"
                                 if (type == HokmHandType.KOT) trophyRepository.award(handAwardId, winningId, winningName, "KOT", losingId, losingName)
                                 if (type == HokmHandType.HAKEM_KOT) trophyRepository.award(handAwardId, winningId, winningName, "HAKEM_KOT", losingId, losingName)
@@ -109,6 +111,7 @@ fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamReposit
                                     val winnerId = if (next.winner == HokmTeam.BLUE) blueId else orangeId
                                     val loserId = if (next.winner == HokmTeam.BLUE) orangeId else blueId
                                     val winnerName = if (next.winner == HokmTeam.BLUE) blueName else orangeName
+                                    teamRepository.recordGameWon(winnerId)
                                     val loserName = if (next.winner == HokmTeam.BLUE) orangeName else blueName
                                     if ((next.blueScore == 7 && next.orangeScore == 0) || (next.orangeScore == 7 && next.blueScore == 0)) {
                                         trophyRepository.award("$matchId-carrot", loserId, loserName, "CARROT", winnerId, winnerName)
@@ -122,9 +125,9 @@ fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamReposit
                         onNewMatch = { match = HokmMatchState(); matchId = UUID.randomUUID().toString(); matchAmount = "0" }
                     )
                     Tab.PLAYERS -> PlayersScreen(playerRepository)
-                    Tab.TEAMS -> TeamsScreen(teamRepository, playerRepository)
+                    Tab.TEAMS -> TeamsScreen(teamRepository, playerRepository, openTeamId = teamToOpen, onOpenTeamHandled = { teamToOpen = null })
                     Tab.FINANCE -> FinanceScreen(financeRepository)
-                    Tab.TROPHIES -> TrophiesScreen(trophyRepository)
+                    Tab.TROPHIES -> TrophiesScreen(trophyRepository, teamRepository, onTeamClick = { teamToOpen = it; selectedTab = Tab.TEAMS })
                     Tab.UPDATE -> ReleaseUpdaterCard()
                     Tab.MORE -> MoreScreen(
                         onTeams = { selectedTab = Tab.TEAMS },
@@ -167,7 +170,7 @@ private fun GameScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
-                Text("میز حکم", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
+                Text("ثبت نتیجه بازی", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
                 Text("چهار نفر، دو تیم، یک رقابت دوستانه", color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall)
             }
@@ -191,13 +194,6 @@ private fun GameScreen(
                 TeamChoiceCard("تیم آبی", blueTeam?.name ?: "انتخاب تیم", Modifier.weight(1f)) { choosingSide = HokmTeam.BLUE }
                 TeamChoiceCard("تیم نارنجی", orangeTeam?.name ?: "انتخاب تیم", Modifier.weight(1f)) { choosingSide = HokmTeam.ORANGE }
             }
-            GameTable(
-                bluePlayers = blueTeam?.memberNames.orEmpty().split("، ").filter { it.isNotBlank() },
-                orangePlayers = orangeTeam?.memberNames.orEmpty().split("، ").filter { it.isNotBlank() },
-                handsPlayed = state.handsPlayed,
-                lastWinner = if (state.handsPlayed == 0) null else state.winner,
-                lastPoints = selectedHandType.points
-            )
             if (!validTeams) {
                 Text("برای دو سمت میز، دو تیم متفاوت انتخاب کن.", color = MaterialTheme.colorScheme.error)
             } else {
