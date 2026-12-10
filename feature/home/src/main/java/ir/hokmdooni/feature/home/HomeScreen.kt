@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -23,6 +24,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+private val Gold = Color(0xFFFFC857)
+private val Blue = Color(0xFF64B5FF)
+private val Coral = Color(0xFFFF806B)
+private val Mint = Color(0xFF57D6B0)
+
 @Composable
 fun HomeScreen(
     onStartGame: () -> Unit,
@@ -31,84 +37,135 @@ fun HomeScreen(
     onOpenFinance: () -> Unit,
     onOpenTournament: () -> Unit
 ) {
-    val transition = rememberInfiniteTransition(label = "card-float")
+    val transition = rememberInfiniteTransition(label = "hero-cards")
     val tilt by transition.animateFloat(
-        initialValue = -4f, targetValue = 4f,
-        animationSpec = infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        initialValue = -7f, targetValue = 7f,
+        animationSpec = infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "card-tilt"
     )
-    LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    val bob by transition.animateFloat(
+        initialValue = 0f, targetValue = -8f,
+        animationSpec = infiniteRepeatable(tween(1700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "mascot-bob"
+    )
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("سلام، آماده‌ای؟ 👋", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
-                Text("یک دورهمی خوب، با یک دست حکم شروع می‌شود!", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    Modifier.size(54.dp).clip(RoundedCornerShape(18.dp))
+                        .background(Brush.linearGradient(listOf(Gold, Color(0xFFE99B37)))),
+                    contentAlignment = Alignment.Center
+                ) { Text("♛", color = Color(0xFF3A2810), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black) }
+                Column {
+                    Text("سلام قهرمان! 👋", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
+                    Text("میز حکم آماده‌ی رقابت توست", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         item {
             Box(
-                Modifier.fillMaxWidth().height(218.dp).clip(RoundedCornerShape(30.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF17634C), Color(0xFF0B4034), Color(0xFF082F29))))
-                    .padding(22.dp)
+                Modifier.fillMaxWidth().height(238.dp).clip(RoundedCornerShape(30.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFF314E70), Color(0xFF172D49), Color(0xFF14233A))))
             ) {
-                Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.68f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Surface(color = Color(0x33FFFFFF), shape = RoundedCornerShape(50)) {
-                        Text("بازی چهارنفره", Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 22.dp, y = (-25).dp).size(170.dp)
+                    .clip(CircleShape).background(Color(0x18FFFFFF)))
+                Box(Modifier.align(Alignment.BottomEnd).offset(x = 18.dp, y = 28.dp).size(120.dp)
+                    .clip(CircleShape).background(Color(0x16FFC857)))
+                Column(
+                    Modifier.align(Alignment.CenterStart).fillMaxWidth(0.69f).padding(start = 20.dp, top = 18.dp, bottom = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Surface(color = Color(0x33FFC857), shape = CircleShape) {
+                        Text("♠  بازی چهارنفره", Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            color = Gold, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
-                    Text("حکم‌دونی؛\nنوبت توئه!", color = Color.White,
+                    Text("وقتشه\\nقهرمان بشی!", color = Color.White,
                         style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
-                    Text("دو تیم، چهار بازیکن، تا امتیاز ۷", color = Color.White.copy(alpha = 0.9f))
-                    Button(onClick = onStartGame, colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFFFD27A), contentColor = Color(0xFF3B2A12))) {
-                        Text("شروع بازی  ←", fontWeight = FontWeight.Bold)
+                    Text("دو تیم، چهار بازیکن، یک جام طلایی", color = Color(0xFFD6E2F2),
+                        style = MaterialTheme.typography.bodySmall)
+                    Button(
+                        onClick = onStartGame,
+                        colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color(0xFF34230A)),
+                        shape = RoundedCornerShape(16.dp),
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 11.dp)
+                    ) { Text("شروع بازی  ←", fontWeight = FontWeight.Black) }
+                }
+                Column(
+                    Modifier.align(Alignment.CenterEnd).padding(end = 14.dp).graphicsLayer {
+                        rotationZ = tilt
+                        translationY = bob
+                    },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("👑", style = MaterialTheme.typography.displayLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy((-24).dp)) {
+                        PlayingCard("♠", Blue, Modifier.padding(top = 18.dp))
+                        PlayingCard("♥", Coral, Modifier.padding(bottom = 8.dp))
+                    }
+                    Surface(color = Color(0xFF263F5F), shape = CircleShape) {
+                        Text("LV. 01", Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            color = Gold, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelSmall)
                     }
                 }
-                Row(Modifier.align(Alignment.CenterEnd).graphicsLayer { rotationZ = tilt },
-                    horizontalArrangement = Arrangement.spacedBy((-24).dp)) {
-                    PlayingCard("♠", Color(0xFF5542A8), Modifier.padding(top = 22.dp))
-                    PlayingCard("♥", Color(0xFFE83F63), Modifier.padding(bottom = 22.dp))
+            }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()) {
+                Column {
+                    Text("باشگاه حکم‌دونی", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+                    Text("همه‌چیز برای یک رقابت دوستانه", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall)
                 }
-            }
-        }
-        item {
-            Text("همراه بازی", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-            Text("همه چیز برای یک رقابت دوستانه", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall)
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureTile("بازیکنان", "پروفایل و آمار", "👥", Color(0xFF7057E8), Modifier.weight(1f), onOpenPlayers)
-                FeatureTile("تیم‌ها", "زوج‌های بازی", "🤝", Color(0xFF16A58F), Modifier.weight(1f), onOpenTeams)
+                Text("✦ ✦ ✦", color = Gold, fontWeight = FontWeight.Black)
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureTile("حساب‌وکتاب", "طلب و بدهی", "🪙", Color(0xFFE6A32E), Modifier.weight(1f), onOpenFinance)
-                FeatureTile("جام مسابقات", "رقابت و قهرمانی", "🏆", Color(0xFFEB5D82), Modifier.weight(1f), onOpenTournament)
+                FeatureTile("بازیکنان", "پروفایل و همراهان", "🧑‍🤝‍🧑", Blue, Modifier.weight(1f), onOpenPlayers)
+                FeatureTile("تیم‌ها", "زوج‌های قهرمانی", "🛡️", Mint, Modifier.weight(1f), onOpenTeams)
             }
         }
         item {
-            Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(20.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureTile("حساب‌وکتاب", "صندوق و تسویه", "🪙", Gold, Modifier.weight(1f), onOpenFinance)
+                FeatureTile("تالار افتخارات", "جام‌ها و رکوردها", "🏆", Coral, Modifier.weight(1f), onOpenTournament)
+            }
+        }
+        item {
+            Surface(
+                color = Color(0xFF1B2942),
+                shape = RoundedCornerShape(22.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF354A67))
+            ) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("✨", style = MaterialTheme.typography.headlineMedium)
+                    Text("🎖️", style = MaterialTheme.typography.headlineLarge)
                     Column {
-                        Text("بازی، رفاقت، رقابت", fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer)
-                        Text("اطلاعات بازی و حساب‌ها در بخش‌های جداگانه مدیریت می‌شوند.",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text("هر دست، یک خاطره؛ هر برد، یک افتخار", fontWeight = FontWeight.Bold)
+                        Text("بازی‌ها، تیم‌ها و حساب‌ها روی همین دستگاه نگهداری می‌شوند.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
         }
     }
 }
 
 @Composable
 private fun PlayingCard(symbol: String, color: Color, modifier: Modifier = Modifier) {
-    Surface(modifier.size(width = 76.dp, height = 112.dp), shape = RoundedCornerShape(17.dp),
-        color = Color.White, shadowElevation = 10.dp) {
+    Surface(
+        modifier.size(width = 66.dp, height = 94.dp),
+        shape = RoundedCornerShape(15.dp),
+        color = Color(0xFFFFFBF2),
+        shadowElevation = 12.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFD98A))
+    ) {
         Box(contentAlignment = Alignment.Center) {
             Text(symbol, color = color, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Black)
         }
@@ -120,13 +177,19 @@ private fun FeatureTile(
     title: String, subtitle: String, emoji: String, accent: Color,
     modifier: Modifier = Modifier, onClick: () -> Unit
 ) {
-    Card(modifier = modifier.clickable(onClick = onClick), shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(accent.copy(alpha = 0.13f)),
-                contentAlignment = Alignment.Center) { Text(emoji) }
-            Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+    Card(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2942)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+                Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(accent.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) { Text(emoji, style = MaterialTheme.typography.titleLarge) }
+            Text(title, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
     }

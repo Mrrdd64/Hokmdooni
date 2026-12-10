@@ -1,5 +1,7 @@
 package ir.hokmdooni.feature.teams
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -8,6 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ir.hokmdooni.core.data.PlayerEntity
@@ -26,30 +30,51 @@ fun TeamsScreen(teamRepository: TeamRepository, playerRepository: PlayerReposito
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Column {
-                Text("تیم‌های من", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
-                Text("${teams.size} تیم · هر تیم دو بازیکن", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                Box(Modifier.size(54.dp).background(Brush.linearGradient(listOf(Color(0xFF69D8B8), Color(0xFF247C6B))), RoundedCornerShape(17.dp)),
+                    contentAlignment = Alignment.Center) { Text("🛡️", style = MaterialTheme.typography.headlineMedium) }
+                Column {
+                    Text("تیم‌های قهرمانی", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
+                    Text("${teams.size} تیم · هر تیم دو بازیکن", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-            Button(onClick = { error = null; showCreate = true }, enabled = players.size >= 2) { Text("ساخت تیم +") }
+            Button(onClick = { error = null; showCreate = true }, enabled = players.size >= 2,
+                shape = RoundedCornerShape(15.dp)) { Text("ساخت تیم +") }
+        }
+        Surface(color = Color(0xFF1B2942), shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, Color(0xFF354A67))) {
+            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("🤝", style = MaterialTheme.typography.headlineMedium)
+                Column {
+                    Text("دو نفر، یک تیم", fontWeight = FontWeight.Bold)
+                    Text("هر بازیکن فقط می‌تواند عضو یک تیم باشد.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+            }
         }
         if (players.size < 2) {
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF263753)), shape = RoundedCornerShape(22.dp)) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("برای ساخت تیم، ابتدا حداقل دو بازیکن ثبت کن.", fontWeight = FontWeight.Bold)
-                    Text("از بخش بازیکنان افراد را اضافه کن؛ سپس نام دلخواه و دو عضو تیم را انتخاب کن.")
+                    Text("🎭  اول بازیکن‌ها را معرفی کن", fontWeight = FontWeight.Black)
+                    Text("برای ساخت تیم، ابتدا حداقل دو بازیکن ثبت کن؛ بعد نام تیم و دو عضو را انتخاب کن.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         } else if (teams.isEmpty()) {
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("🤝", style = MaterialTheme.typography.displayMedium)
-                    Text("هنوز تیمی نساخته‌ای", fontWeight = FontWeight.Bold)
-                    Text("نام تیم و دو بازیکن را انتخاب کن.")
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF263753)), shape = RoundedCornerShape(22.dp)) {
+                Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("🏅", style = MaterialTheme.typography.displayMedium)
+                    Text("اولین تیم را بساز", fontWeight = FontWeight.Black)
+                    Text("یک نام انتخاب کن و دو بازیکن را کنار هم قرار بده.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Button(onClick = { showCreate = true }) { Text("ساخت اولین تیم") }
                 }
             }
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
                 items(teams, key = { it.id }) { team ->
                     TeamCard(team) { scope.launch { teamRepository.deleteTeam(team.id) } }
                 }
@@ -77,9 +102,14 @@ private fun CreateTeamDialog(players: List<PlayerEntity>, error: String?, onDism
         title = { Text("ساخت تیم جدید") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("نام دلخواه تیم") }, placeholder = { Text("مثلاً شاهین، باران، رفقا...") }, singleLine = true)
-                OutlinedButton(onClick = { slot = 1 }, modifier = Modifier.fillMaxWidth()) { Text("بازیکن اول: ${players.firstOrNull { it.id == first }?.name ?: "انتخاب کن"}") }
-                OutlinedButton(onClick = { slot = 2 }, modifier = Modifier.fillMaxWidth()) { Text("بازیکن دوم: ${players.firstOrNull { it.id == second }?.name ?: "انتخاب کن"}") }
+                OutlinedTextField(name, { name = it }, label = { Text("نام دلخواه تیم") },
+                    placeholder = { Text("مثلاً شاهین، باران، رفقا...") }, singleLine = true)
+                OutlinedButton(onClick = { slot = 1 }, modifier = Modifier.fillMaxWidth()) {
+                    Text("بازیکن اول: ${players.firstOrNull { it.id == first }?.name ?: "انتخاب کن"}")
+                }
+                OutlinedButton(onClick = { slot = 2 }, modifier = Modifier.fillMaxWidth()) {
+                    Text("بازیکن دوم: ${players.firstOrNull { it.id == second }?.name ?: "انتخاب کن"}")
+                }
                 if (error != null) Text(error, color = MaterialTheme.colorScheme.error)
                 if (slot != 0) {
                     Text(if (slot == 1) "انتخاب بازیکن اول" else "انتخاب بازیکن دوم", fontWeight = FontWeight.Bold)
@@ -89,22 +119,25 @@ private fun CreateTeamDialog(players: List<PlayerEntity>, error: String?, onDism
                 }
             }
         },
-        confirmButton = { Button(enabled = name.trim().isNotEmpty() && first != null && second != null, onClick = { onCreate(name, first!!, second!!) }) { Text("ذخیره تیم") } },
+        confirmButton = { Button(enabled = name.trim().isNotEmpty() && first != null && second != null,
+            onClick = { onCreate(name, first!!, second!!) }) { Text("ذخیره تیم") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } }
     )
 }
 
 @Composable
 private fun TeamCard(team: TeamListItem, onDelete: () -> Unit) {
-    Card(shape = RoundedCornerShape(18.dp)) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("🤝", style = MaterialTheme.typography.headlineMedium)
+    Card(shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2942)),
+        border = BorderStroke(1.dp, Color(0xFF354A67)), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+        Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(50.dp).background(Brush.linearGradient(listOf(Color(0xFF3B9C86), Color(0xFF205D55))), RoundedCornerShape(16.dp)),
+                contentAlignment = Alignment.Center) { Text("🤝", style = MaterialTheme.typography.titleLarge) }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(team.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text(team.name, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
                 Text(team.memberNames, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            TextButton(onClick = onDelete) { Text("حذف") }
+            TextButton(onClick = onDelete) { Text("حذف", color = MaterialTheme.colorScheme.error) }
         }
     }
 }
