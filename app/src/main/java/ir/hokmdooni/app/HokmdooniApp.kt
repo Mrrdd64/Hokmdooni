@@ -5,7 +5,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -15,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import ir.hokmdooni.core.data.PlayerRepository
+import ir.hokmdooni.core.game.HokmHandType
 import ir.hokmdooni.core.game.HokmMatchState
 import ir.hokmdooni.core.game.HokmRules
 import ir.hokmdooni.core.game.HokmTeam
@@ -23,7 +26,8 @@ import ir.hokmdooni.feature.home.HomeScreen
 import ir.hokmdooni.feature.players.PlayersScreen
 
 private enum class Tab(val title: String, val icon: String) {
-    HOME("خانه", "🏠"), GAME("بازی", "🃏"), PLAYERS("بازیکنان", "👥"), MORE("بیشتر", "☰")
+    HOME("خانه", "🏠"), GAME("بازی", "🃏"), PLAYERS("بازیکنان", "👥"),
+    MORE("بیشتر", "☰"), UPDATE("بروزرسانی", "⬆️")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,10 +70,11 @@ fun HokmdooniApp(playerRepository: PlayerRepository) {
                         onOpenTournament = { selectedTab = Tab.MORE }
                     )
                     Tab.GAME -> GameScreen(match,
-                        onHandWon = { team -> match = match.recordHand(team, HokmRules(7)) },
+                        onHandWon = { team, type -> match = match.recordHand(team, type, HokmRules()) },
                         onNewMatch = { match = HokmMatchState() })
                     Tab.PLAYERS -> PlayersScreen(playerRepository)
                     Tab.MORE -> MoreScreen()
+                    Tab.UPDATE -> ReleaseUpdaterCard()
                 }
             }
         }
@@ -77,8 +82,16 @@ fun HokmdooniApp(playerRepository: PlayerRepository) {
 }
 
 @Composable
-private fun GameScreen(state: HokmMatchState, onHandWon: (HokmTeam) -> Unit, onNewMatch: () -> Unit) {
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+private fun GameScreen(
+    state: HokmMatchState,
+    onHandWon: (HokmTeam, HokmHandType) -> Unit,
+    onNewMatch: () -> Unit
+) {
+    var selectedHandType by remember { mutableStateOf(HokmHandType.SINGLE) }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         Card(shape = RoundedCornerShape(26.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -87,17 +100,37 @@ private fun GameScreen(state: HokmMatchState, onHandWon: (HokmTeam) -> Unit, onN
                     ScorePanel("تیم آبی", state.blueScore, "🔵", Modifier.weight(1f))
                     ScorePanel("تیم نارنجی", state.orangeScore, "🟠", Modifier.weight(1f))
                 }
-                Text("هدف: ۷ امتیاز  •  دست‌های ثبت‌شده: ${state.handsPlayed}",
-                    color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    if (state.overtimeEnabled) "وقت اضافه: هدف ۸ امتیاز • نتیجه مساوی ۶–۶ شد"
+                    else "هدف: ۷ امتیاز • دست‌های ثبت‌شده: ${state.handsPlayed}",
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
         if (state.winner == null) {
-            Text("برنده این دست کدام تیم بود؟", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Button(onClick = { onHandWon(HokmTeam.BLUE) }, modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp)) { Text("🔵  تیم آبی برنده شد", Modifier.padding(vertical = 7.dp)) }
-            Button(onClick = { onHandWon(HokmTeam.ORANGE) }, modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp)) { Text("🟠  تیم نارنجی برنده شد", Modifier.padding(vertical = 7.dp)) }
-            Text("هر دست کامل، یک امتیاز برای تیم برنده ثبت می‌کند.",
+            Text("نوع برد این دست را انتخاب کن", style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                HokmHandType.entries.forEach { type ->
+                    FilterChip(
+                        selected = selectedHandType == type,
+                        onClick = { selectedHandType = type },
+                        label = { Text("${type.title} · ${type.points}") }
+                    )
+                }
+            }
+            Text("کدام تیم برنده شد؟", style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold)
+            Button(onClick = { onHandWon(HokmTeam.BLUE, selectedHandType) },
+                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
+                Text("🔵  تیم آبی · ${selectedHandType.points} امتیاز", Modifier.padding(vertical = 7.dp))
+            }
+            Button(onClick = { onHandWon(HokmTeam.ORANGE, selectedHandType) },
+                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
+                Text("🟠  تیم نارنجی · ${selectedHandType.points} امتیاز", Modifier.padding(vertical = 7.dp))
+            }
+            Text("تک = ۱ امتیاز  •  کُت = ۲ امتیاز  •  حاکم‌کُتی = ۳ امتیاز",
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         } else {
             PlaceholderScreen(
@@ -124,7 +157,6 @@ private fun ScorePanel(name: String, score: Int, emoji: String, modifier: Modifi
 
 @Composable
 private fun MoreScreen() {
-    ReleaseUpdaterCard()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("بخش‌های حکم‌دونی", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         MoreRow("🤝", "تیم‌ها", "ساخت زوج‌ها و ترکیب تیم‌ها")
