@@ -51,6 +51,7 @@ dependencies {
     implementation(project(":core:game"))
     implementation(project(":core:data"))
     implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.runtime)
     implementation(project(":feature:home"))
     implementation(project(":feature:players"))
     implementation(libs.androidx.activity.compose)
