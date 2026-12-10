@@ -40,8 +40,8 @@ fun FinanceScreen(repository: FinanceRepository) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Surface(color = Color(0xFF1B2942), shape = RoundedCornerShape(19.dp),
-            border = BorderStroke(1.dp, Color(0xFF354A67))) {
+        Surface(color = Color(0xFFFFFBFF), shape = RoundedCornerShape(19.dp),
+            border = BorderStroke(1.dp, Color(0xFFF2C6DE))) {
             Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("ℹ️")
@@ -50,7 +50,7 @@ fun FinanceScreen(repository: FinanceRepository) {
             }
         }
         if (balances.isEmpty()) {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF263753)), shape = RoundedCornerShape(22.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFE6F2)), shape = RoundedCornerShape(22.dp)) {
                 Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("💰", style = MaterialTheme.typography.displayMedium)
@@ -62,12 +62,12 @@ fun FinanceScreen(repository: FinanceRepository) {
         } else {
             Text("صندوق تیم‌ها", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
             balances.forEach { balance ->
-                Card(shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2942)),
-                    border = BorderStroke(1.dp, Color(0xFF354A67))) {
+                Card(shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBFF)),
+                    border = BorderStroke(1.dp, Color(0xFFF2C6DE))) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Box(Modifier.size(38.dp).background(Color(0xFF354A67), CircleShape), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(38.dp).background(Color(0xFFF2C6DE), CircleShape), contentAlignment = Alignment.Center) {
                                 Text(if (balance.balance >= 0) "⬆️" else "⬇️")
                             }
                             Text(balance.teamName, fontWeight = FontWeight.Bold)
@@ -83,8 +83,8 @@ fun FinanceScreen(repository: FinanceRepository) {
         if (entries.isEmpty()) Text("هنوز تراکنشی ثبت نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
             items(entries, key = { it.settlementId + ":" + it.teamId }) { entry ->
-                Card(shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2942)),
-                    border = BorderStroke(1.dp, Color(0xFF354A67))) {
+                Card(shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBFF)),
+                    border = BorderStroke(1.dp, Color(0xFFF2C6DE))) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(entry.description + " · " + entry.teamName, fontWeight = FontWeight.Black)
                         Text("طرف حساب: ${entry.counterpartyName}", color = MaterialTheme.colorScheme.onSurfaceVariant,
