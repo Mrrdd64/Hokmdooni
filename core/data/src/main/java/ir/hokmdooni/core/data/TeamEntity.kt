@@ -1,5 +1,6 @@
 package ir.hokmdooni.core.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -10,11 +11,11 @@ data class TeamEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val createdAt: Long = System.currentTimeMillis(),
-    val kotWins: Int = 0,
-    val hakimKotWins: Int = 0,
-    val carrotWins: Int = 0,
-    val handsWon: Int = 0,
-    val gamesWon: Int = 0
+    @ColumnInfo(defaultValue = "0") val kotWins: Int = 0,
+    @ColumnInfo(defaultValue = "0") val hakimKotWins: Int = 0,
+    @ColumnInfo(defaultValue = "0") val carrotWins: Int = 0,
+    @ColumnInfo(defaultValue = "0") val handsWon: Int = 0,
+    @ColumnInfo(defaultValue = "0") val gamesWon: Int = 0
 )
 
 @Entity(
