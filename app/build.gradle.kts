@@ -49,7 +49,9 @@ android {
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:game"))
+    implementation(project(":core:data"))
     implementation(project(":feature:home"))
+    implementation(project(":feature:players"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.foundation)
