@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -20,18 +21,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-private val Cream = Color(0xFFFFF4DE)
-private val Navy = Color(0xFF34405C)
-private val Coral = Color(0xFFFF6B81)
-private val Orange = Color(0xFFFFAD42)
-private val Sky = Color(0xFF59C7F5)
-private val Purple = Color(0xFF9875E8)
+private val Cream = Color(0xFFFFF5E5)
+private val Navy = Color(0xFF293653)
+private val Coral = Color(0xFFFF7185)
+private val Orange = Color(0xFFFFB84D)
+private val Sky = Color(0xFF51BCEB)
+private val Purple = Color(0xFF9170E6)
+private val Mint = Color(0xFF4DB99A)
 
 @Composable
 fun HomeScreen(
@@ -42,106 +47,179 @@ fun HomeScreen(
     onOpenTournament: () -> Unit
 ) {
     val motion = rememberInfiniteTransition(label = "home-motion")
-    val tilt by motion.animateFloat(-7f, 7f,
-        infiniteRepeatable(tween(2300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "hero-tilt")
-    val floatY by motion.animateFloat(0f, -8f,
-        infiniteRepeatable(tween(1700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "hero-float")
-    val playPulse by motion.animateFloat(1f, 1.025f,
-        infiniteRepeatable(tween(1150, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "play-idle-pulse")
-    LazyColumn(Modifier.fillMaxSize().background(Cream),
-        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(17.dp)) {
+    val emblemFloat by motion.animateFloat(
+        -5f, 6f, infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "emblem-float"
+    )
+    val emblemTurn by motion.animateFloat(
+        -3f, 3f, infiniteRepeatable(tween(2500, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "emblem-turn"
+    )
+    val playPulse by motion.animateFloat(
+        1f, 1.025f, infiniteRepeatable(tween(1250, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "play-pulse"
+    )
+
+    LazyColumn(
+        Modifier.fillMaxSize().background(Cream),
+        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 9.dp),
+        verticalArrangement = Arrangement.spacedBy(17.dp)
+    ) {
         item {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.size(52.dp).shadow(8.dp, RoundedCornerShape(17.dp))
-                        .background(Brush.linearGradient(listOf(Orange, Coral)), RoundedCornerShape(17.dp)),
-                        contentAlignment = Alignment.Center) {
-                        Text("♛", color = Color.White, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black)
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Box(
+                        Modifier.size(52.dp).shadow(8.dp, RoundedCornerShape(17.dp))
+                            .background(Brush.linearGradient(listOf(Orange, Coral)), RoundedCornerShape(17.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        HomeIcon("crown", Color.White, Modifier.size(31.dp))
                     }
-                    Column {
-                        Text("حکم‌دونی", color = Navy, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-                        Text("باشگاه دورهمی‌های به‌یادماندنی", color = Navy.copy(alpha=.62f), style = MaterialTheme.typography.labelSmall)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("حکم‌دونی", color = Navy, style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Black)
+                        Text("باشگاه دورهمی‌های به‌یادماندنی", color = Navy.copy(alpha = .62f),
+                            style = MaterialTheme.typography.labelSmall)
                     }
                 }
-                Surface(color=Color.White, shape=CircleShape, shadowElevation=3.dp, border=BorderStroke(1.dp,Purple.copy(alpha=.25f))) {
-                    Row(Modifier.padding(horizontal=11.dp,vertical=8.dp), verticalAlignment=Alignment.CenterVertically,
-                        horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                        Box(Modifier.size(30.dp).background(Brush.linearGradient(listOf(Sky,Purple)),CircleShape),contentAlignment=Alignment.Center) {
-                            Text("۱",color=Color.White,fontWeight=FontWeight.Black)
+                Surface(
+                    color = Color.White,
+                    shape = CircleShape,
+                    shadowElevation = 3.dp,
+                    border = BorderStroke(1.dp, Purple.copy(alpha = .22f))
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            Modifier.size(31.dp).background(Brush.linearGradient(listOf(Sky, Purple)), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            HomeIcon("person", Color.White, Modifier.size(19.dp))
                         }
-                        Column {
-                            Text("پروفایل محلی",color=Navy,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelMedium)
-                            Text("روی این دستگاه",color=Navy.copy(alpha=.6f),style=MaterialTheme.typography.labelSmall)
+                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Text("پروفایل محلی", color = Navy, fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.labelMedium)
+                            Text("روی این دستگاه", color = Navy.copy(alpha = .58f),
+                                style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
             }
         }
+
         item {
-            Box(Modifier.fillMaxWidth().height(270.dp).shadow(14.dp,RoundedCornerShape(30.dp))
-                .clip(RoundedCornerShape(30.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF7558D0),Color(0xFF493A9A),Color(0xFF263D78))))) {
-                Box(Modifier.align(Alignment.TopEnd).offset(x=30.dp,y=(-42).dp).size(185.dp).background(Color.White.copy(alpha=.08f),CircleShape))
-                Box(Modifier.align(Alignment.BottomStart).offset(x=(-35).dp,y=45.dp).size(150.dp).background(Orange.copy(alpha=.13f),CircleShape))
-                Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(.65f).padding(start=19.dp,top=15.dp,bottom=15.dp),
-                    verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                    Surface(color=Color.White.copy(alpha=.18f),shape=CircleShape) {
-                        Text("♠  میز چهارنفره",Modifier.padding(horizontal=12.dp,vertical=6.dp),color=Color.White,fontWeight=FontWeight.Bold)
+            Box(
+                Modifier.fillMaxWidth().height(254.dp)
+                    .shadow(15.dp, RoundedCornerShape(30.dp))
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color(0xFF6653B9), Color(0xFF423C91), Color(0xFF203D69)),
+                            start = Offset.Zero,
+                            end = Offset(900f, 650f)
+                        )
+                    )
+            ) {
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = (-58).dp)
+                    .size(190.dp).background(Color.White.copy(alpha = .07f), CircleShape))
+                Box(Modifier.align(Alignment.BottomStart).offset(x = (-48).dp, y = 55.dp)
+                    .size(170.dp).background(Orange.copy(alpha = .12f), CircleShape))
+                Box(Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)
+                    .size(150.dp).graphicsLayer {
+                        translationY = emblemFloat
+                        rotationZ = emblemTurn
+                    }) {
+                    HomeEmblem(Modifier.fillMaxSize())
+                }
+                Column(
+                    Modifier.align(Alignment.CenterStart).fillMaxWidth(.68f)
+                        .padding(start = 19.dp, top = 17.dp, bottom = 17.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(color = Color.White.copy(alpha = .15f), shape = CircleShape) {
+                        Row(
+                            Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            HomeIcon("spark", Color(0xFFFFD98A), Modifier.size(15.dp))
+                            Text("رقابت چهارنفره", color = Color.White, fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.labelMedium)
+                        }
                     }
-                    Text("آماده‌ای\nقهرمان؟",color=Color.White,style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Black)
-                    Text("چهار بازیکن، دو تیم، یک جام طلایی",color=Color(0xFFE8E5FF),style=MaterialTheme.typography.bodySmall)
-                    Button(onClick=onStartGame,modifier=Modifier.height(52.dp).graphicsLayer { scaleX=playPulse; scaleY=playPulse },
-                        shape=RoundedCornerShape(18.dp),colors=ButtonDefaults.buttonColors(containerColor=Orange,contentColor=Navy),
-                        elevation=ButtonDefaults.buttonElevation(defaultElevation=7.dp,pressedElevation=1.dp),
-                        contentPadding=PaddingValues(horizontal=21.dp,vertical=10.dp)) {
-                        Text("شروع بازی",fontWeight=FontWeight.Black,style=MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.width(8.dp)); Text("◀",fontWeight=FontWeight.Black)
+                    Text("آماده‌ای\nقهرمان شوی؟", color = Color.White,
+                        style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black)
+                    Text("چهار بازیکن، دو تیم، یک افتخار", color = Color(0xFFE7E5FF),
+                        style = MaterialTheme.typography.bodySmall)
+                    Button(
+                        onClick = onStartGame,
+                        modifier = Modifier.height(50.dp).graphicsLayer {
+                            scaleX = playPulse
+                            scaleY = playPulse
+                        },
+                        shape = RoundedCornerShape(17.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = Navy),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 7.dp, pressedElevation = 1.dp),
+                        contentPadding = PaddingValues(horizontal = 19.dp, vertical = 9.dp)
+                    ) {
+                        Text("شروع بازی", fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.width(9.dp))
+                        HomeIcon("arrow", Navy, Modifier.size(18.dp))
                     }
                 }
-                Column(Modifier.align(Alignment.CenterEnd).padding(end=13.dp).graphicsLayer {
-                    rotationZ=tilt; translationY=floatY
-                },horizontalAlignment=Alignment.CenterHorizontally) {
-                    Text("👑",style=MaterialTheme.typography.displayLarge)
-                    Row(horizontalArrangement=Arrangement.spacedBy((-23).dp)) {
-                        MiniCard("♠",Navy,Modifier.padding(top=18.dp))
-                        MiniCard("♥",Coral,Modifier.padding(bottom=7.dp))
+            }
+        }
+
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("باشگاه حکم‌دونی", color = Navy, style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Black)
+                Text("همراهان، تیم‌ها و افتخاراتت را مدیریت کن",
+                    color = Navy.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                FeatureTile("بازیکنان", "پروفایل همراهان", "people", Sky, Modifier.weight(1f), onOpenPlayers)
+                FeatureTile("تیم‌ها", "زوج‌های قهرمانی", "team", Purple, Modifier.weight(1f), onOpenTeams)
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                FeatureTile("حساب‌وکتاب", "صندوق و تسویه", "wallet", Orange, Modifier.weight(1f), onOpenFinance)
+                FeatureTile("تالار افتخارات", "جام‌ها و رکوردها", "trophy", Coral, Modifier.weight(1f), onOpenTournament)
+            }
+        }
+        item {
+            Surface(
+                color = Color.White,
+                shape = RoundedCornerShape(22.dp),
+                shadowElevation = 3.dp,
+                border = BorderStroke(1.dp, Color(0xFFFFD8A1))
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        Modifier.size(46.dp)
+                            .background(Brush.linearGradient(listOf(Orange, Coral)), RoundedCornerShape(15.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        HomeIcon("star", Color.White, Modifier.size(25.dp))
                     }
-                    Surface(color=Orange,shape=CircleShape,shadowElevation=4.dp) {
-                        Text("میز حکم‌دونی",Modifier.padding(horizontal=9.dp,vertical=4.dp),color=Navy,fontWeight=FontWeight.Black,style=MaterialTheme.typography.labelSmall)
-                    }
-                }
-            }
-        }
-        item {
-            Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text("باشگاه حکم‌دونی",color=Navy,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Black)
-                Text("همراهان و افتخاراتت را مدیریت کن",color=Navy.copy(alpha=.62f),style=MaterialTheme.typography.bodySmall)
-            }
-        }
-        item {
-            Row(horizontalArrangement=Arrangement.spacedBy(11.dp)) {
-                FeatureTile("بازیکنان","پروفایل همراهان","♟",Sky,Modifier.weight(1f),onOpenPlayers)
-                FeatureTile("تیم‌ها","زوج‌های قهرمانی","♛",Purple,Modifier.weight(1f),onOpenTeams)
-            }
-        }
-        item {
-            Row(horizontalArrangement=Arrangement.spacedBy(11.dp)) {
-                FeatureTile("حساب‌وکتاب","صندوق و تسویه","◈",Orange,Modifier.weight(1f),onOpenFinance)
-                FeatureTile("تالار افتخارات","جام‌ها و رکوردها","★",Coral,Modifier.weight(1f),onOpenTournament)
-            }
-        }
-        item {
-            Surface(color=Color.White,shape=RoundedCornerShape(22.dp),shadowElevation=3.dp,
-                border=BorderStroke(1.dp,Color(0xFFFFD8A1))) {
-                Row(Modifier.fillMaxWidth().padding(15.dp),verticalAlignment=Alignment.CenterVertically,
-                    horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(46.dp).background(Brush.linearGradient(listOf(Orange,Coral)),RoundedCornerShape(15.dp)),
-                        contentAlignment=Alignment.Center) { Text("★",color=Color.White,style=MaterialTheme.typography.headlineMedium) }
-                    Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                        Text("هر دست، یک خاطره؛ هر برد، یک افتخار",color=Navy,fontWeight=FontWeight.Black)
-                        Text("بازی‌ها، تیم‌ها و حساب‌ها روی همین دستگاه نگهداری می‌شوند.",color=Navy.copy(alpha=.62f),style=MaterialTheme.typography.bodySmall)
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("هر دست، یک خاطره؛ هر برد، یک افتخار", color = Navy, fontWeight = FontWeight.Black)
+                        Text("بازی‌ها، تیم‌ها و حساب‌ها روی همین دستگاه نگهداری می‌شوند.",
+                            color = Navy.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -150,27 +228,128 @@ fun HomeScreen(
 }
 
 @Composable
-private fun MiniCard(symbol:String,ink:Color,modifier:Modifier=Modifier) {
-    Surface(modifier.size(width=64.dp,height=91.dp),shape=RoundedCornerShape(14.dp),color=Color(0xFFFFFEFA),
-        shadowElevation=11.dp,border=BorderStroke(1.dp,Color(0xFFFFD98A))) {
-        Box(contentAlignment=Alignment.Center) { Text(symbol,color=ink,style=MaterialTheme.typography.displayMedium,fontWeight=FontWeight.Black) }
+private fun FeatureTile(
+    title: String,
+    subtitle: String,
+    icon: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier.height(142.dp),
+        onClick = onClick,
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, accent.copy(alpha = .3f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp, pressedElevation = 1.dp)
+    ) {
+        Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Box(
+                Modifier.size(47.dp).shadow(4.dp, RoundedCornerShape(15.dp))
+                    .background(Brush.linearGradient(listOf(accent, accent.copy(alpha = .68f))),
+                        RoundedCornerShape(15.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                HomeIcon(icon, Color.White, Modifier.size(25.dp))
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, color = Navy, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, color = Navy.copy(alpha = .6f), style = MaterialTheme.typography.labelSmall)
+            }
+        }
     }
 }
 
 @Composable
-private fun FeatureTile(title:String,subtitle:String,symbol:String,accent:Color,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Card(modifier=modifier.height(140.dp).clickable(onClick=onClick),shape=RoundedCornerShape(22.dp),
-        colors=CardDefaults.cardColors(containerColor=Color.White),border=BorderStroke(1.dp,accent.copy(alpha=.38f)),
-        elevation=CardDefaults.cardElevation(defaultElevation=5.dp)) {
-        Column(Modifier.fillMaxSize().padding(14.dp),verticalArrangement=Arrangement.SpaceBetween) {
-            Box(Modifier.size(45.dp).shadow(4.dp,RoundedCornerShape(15.dp))
-                .background(Brush.linearGradient(listOf(accent,accent.copy(alpha=.68f))),RoundedCornerShape(15.dp)),
-                contentAlignment=Alignment.Center) {
-                Text(symbol,color=Color.White,style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Black)
+private fun HomeEmblem(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c = Offset(size.width / 2f, size.height / 2f)
+        drawCircle(Color.White.copy(alpha = .08f), size.minDimension * .47f, c)
+        drawCircle(Color(0xFFFFD98A).copy(alpha = .48f), size.minDimension * .40f, c, style = Stroke(1.7.dp.toPx()))
+        drawCircle(Color.White.copy(alpha = .32f), size.minDimension * .32f, c, style = Stroke(1.dp.toPx()))
+        val s = size.minDimension / 150f
+        rotate(-5f, c) {
+            val cup = Path().apply {
+                moveTo(c.x - 25f*s, c.y - 27f*s)
+                lineTo(c.x + 25f*s, c.y - 27f*s)
+                lineTo(c.x + 20f*s, c.y + 7f*s)
+                quadraticTo(c.x, c.y + 28f*s, c.x - 20f*s, c.y + 7f*s)
+                close()
             }
-            Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text(title,color=Navy,fontWeight=FontWeight.Black,style=MaterialTheme.typography.titleMedium)
-                Text(subtitle,color=Navy.copy(alpha=.6f),style=MaterialTheme.typography.labelSmall)
+            drawPath(cup, Brush.linearGradient(listOf(Color(0xFFFFEAA0), Color(0xFFFFA92E)),
+                start = Offset(c.x - 25f*s, c.y - 30f*s), end = Offset(c.x + 25f*s, c.y + 25f*s)))
+            val handles = Path().apply {
+                moveTo(c.x - 25f*s, c.y - 20f*s)
+                cubicTo(c.x - 55f*s, c.y - 30f*s, c.x - 49f*s, c.y + 8f*s, c.x - 19f*s, c.y + 8f*s)
+                moveTo(c.x + 25f*s, c.y - 20f*s)
+                cubicTo(c.x + 55f*s, c.y - 30f*s, c.x + 49f*s, c.y + 8f*s, c.x + 19f*s, c.y + 8f*s)
+            }
+            drawPath(handles, Color(0xFFFFD978), style = Stroke(5f*s))
+            drawLine(Color(0xFFFFD978), Offset(c.x, c.y + 24f*s), Offset(c.x, c.y + 39f*s), 6f*s)
+            drawLine(Color(0xFFFFD978), Offset(c.x - 20f*s, c.y + 42f*s), Offset(c.x + 20f*s, c.y + 42f*s), 6f*s)
+        }
+        listOf(Offset(c.x - 48f*s, c.y - 37f*s), Offset(c.x + 47f*s, c.y - 43f*s),
+            Offset(c.x + 43f*s, c.y + 42f*s)).forEach {
+            drawCircle(Color(0xFFFFD98A), 3f*s, it)
+        }
+    }
+}
+
+@Composable
+private fun HomeIcon(kind: String, tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val sx = size.width / 24f
+        val sy = size.height / 24f
+        androidx.compose.ui.graphics.drawscope.scale(sx, sy, pivot = Offset.Zero) {
+            val stroke = 2f
+            fun line(a: Offset, b: Offset) = drawLine(tint, a, b, stroke, cap = StrokeCap.Round)
+            fun circle(x: Float, y: Float, r: Float) = drawCircle(tint, r, Offset(x, y), style = Stroke(stroke))
+            when (kind) {
+                "crown" -> {
+                    val p = Path().apply {
+                        moveTo(3f, 7f); lineTo(8f, 11f); lineTo(12f, 4f); lineTo(16f, 11f)
+                        lineTo(21f, 7f); lineTo(19f, 18f); lineTo(5f, 18f); close()
+                    }
+                    drawPath(p, tint)
+                    line(Offset(5f, 21f), Offset(19f, 21f))
+                }
+                "person" -> { circle(12f, 8f, 3.2f); drawArc(tint, 200f, 140f, false, Offset(4f, 12f), Size(16f, 12f), style = Stroke(stroke)) }
+                "people", "team" -> {
+                    circle(9f, 8f, 3f); circle(17f, 9f, 2.4f)
+                    drawArc(tint, 195f, 150f, false, Offset(2f, 12f), Size(14f, 11f), style = Stroke(stroke))
+                    drawArc(tint, 195f, 145f, false, Offset(12f, 13f), Size(10f, 9f), style = Stroke(stroke))
+                }
+                "wallet" -> {
+                    drawRoundRect(tint, Offset(3f, 6f), Size(18f, 14f), CornerRadius(3f), style = Stroke(stroke))
+                    drawRoundRect(tint, Offset(14f, 11f), Size(8f, 6f), CornerRadius(2f), style = Stroke(stroke))
+                    circle(17f, 14f, .8f)
+                }
+                "trophy" -> {
+                    val p = Path().apply {
+                        moveTo(7f, 4f); lineTo(17f, 4f); lineTo(16f, 11f); quadraticTo(12f, 17f, 8f, 11f); close()
+                    }
+                    drawPath(p, tint)
+                    line(Offset(7f, 6f), Offset(4f, 6f)); line(Offset(4f, 6f), Offset(4f, 9f))
+                    line(Offset(4f, 9f), Offset(8f, 13f)); line(Offset(17f, 6f), Offset(20f, 6f))
+                    line(Offset(20f, 6f), Offset(20f, 9f)); line(Offset(20f, 9f), Offset(16f, 13f))
+                    line(Offset(12f, 15f), Offset(12f, 20f)); line(Offset(8f, 21f), Offset(16f, 21f))
+                }
+                "star", "spark" -> {
+                    val p = Path()
+                    for (i in 0 until 10) {
+                        val a = -Math.PI / 2 + i * Math.PI / 5
+                        val r = if (i % 2 == 0) 10.0 else 4.5
+                        val x = (12 + kotlin.math.cos(a) * r).toFloat()
+                        val y = (12 + kotlin.math.sin(a) * r).toFloat()
+                        if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
+                    }
+                    p.close(); drawPath(p, tint)
+                }
+                "arrow" -> {
+                    line(Offset(4f, 12f), Offset(20f, 12f))
+                    line(Offset(14f, 6f), Offset(20f, 12f)); line(Offset(14f, 18f), Offset(20f, 12f))
+                }
             }
         }
     }
