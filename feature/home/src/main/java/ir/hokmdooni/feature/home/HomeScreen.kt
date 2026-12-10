@@ -84,8 +84,7 @@ fun HomeScreen(
                         Text("♠  بازی چهارنفره", Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             color = Gold, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
-                    Text("وقتشه
-قهرمان بشی!", color = Color.White,
+                    Text("وقتشه\\nقهرمان بشی!", color = Color.White,
                         style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
                     Text("دو تیم، چهار بازیکن، یک جام طلایی", color = Color(0xFFD6E2F2),
                         style = MaterialTheme.typography.bodySmall)
