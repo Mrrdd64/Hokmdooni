@@ -95,15 +95,16 @@ fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamReposit
                                 val losingId = if (team == HokmTeam.BLUE) orangeId else blueId
                                 val winningName = if (team == HokmTeam.BLUE) blueName else orangeName
                                 val losingName = if (team == HokmTeam.BLUE) orangeName else blueName
-                                if (type == HokmHandType.KOT) trophyRepository.award(matchId, winningId, winningName, "KOT", losingId, losingName)
-                                if (type == HokmHandType.HAKEM_KOT) trophyRepository.award(matchId, winningId, winningName, "HAKEM_KOT", losingId, losingName)
+                                val handAwardId = "$matchId-hand-${next.handsPlayed}"
+                                if (type == HokmHandType.KOT) trophyRepository.award(handAwardId, winningId, winningName, "KOT", losingId, losingName)
+                                if (type == HokmHandType.HAKEM_KOT) trophyRepository.award(handAwardId, winningId, winningName, "HAKEM_KOT", losingId, losingName)
                                 if (next.winner != null) {
                                     val winnerId = if (next.winner == HokmTeam.BLUE) blueId else orangeId
                                     val loserId = if (next.winner == HokmTeam.BLUE) orangeId else blueId
                                     val winnerName = if (next.winner == HokmTeam.BLUE) blueName else orangeName
                                     val loserName = if (next.winner == HokmTeam.BLUE) orangeName else blueName
                                     if ((next.blueScore == 7 && next.orangeScore == 0) || (next.orangeScore == 7 && next.blueScore == 0)) {
-                                        trophyRepository.award(matchId, loserId, loserName, "CARROT", winnerId, winnerName)
+                                        trophyRepository.award("$matchId-carrot", loserId, loserName, "CARROT", winnerId, winnerName)
                                     }
                                     matchAmount.toLongOrNull()?.takeIf { it > 0 }?.let {
                                         financeRepository.settleMatch(matchId, winnerId, winnerName, loserId, loserName, it)
