@@ -240,7 +240,7 @@ private fun GameScreen(
                                     HokmHandType.KOT -> CelebrationKind.KOT
                                     HokmHandType.HAKEM_KOT -> CelebrationKind.HAKEM_KOT
                                 }
-                                onHandWon(HokmTeam.BLUE, selectedHandType, blueTeam.id, blueTeam!!.name, orangeTeam!!.id, orangeTeam!!.name)
+                                onHandWon(HokmTeam.BLUE, selectedHandType, blueTeam!!.id, blueTeam!!.name, orangeTeam!!.id, orangeTeam!!.name)
                             }
                             WinnerTeamButton(orangeTeam!!.name, Color(0xFFFF9748), validTeams && validAmount) {
                                 celebrationWinnerName = orangeTeam!!.name
@@ -249,7 +249,7 @@ private fun GameScreen(
                                     HokmHandType.KOT -> CelebrationKind.KOT
                                     HokmHandType.HAKEM_KOT -> CelebrationKind.HAKEM_KOT
                                 }
-                                onHandWon(HokmTeam.ORANGE, selectedHandType, blueTeam!!.id, blueTeam!!.name, orangeTeam.id, orangeTeam!!.name)
+                                onHandWon(HokmTeam.ORANGE, selectedHandType, blueTeam!!.id, blueTeam!!.name, orangeTeam!!.id, orangeTeam!!.name)
                             }
                             Text("تک = ۱  ·  کُت = ۲  ·  حاکم‌کُتی = ۳ امتیاز",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
