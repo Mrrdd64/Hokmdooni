@@ -47,11 +47,11 @@ fun HomeScreen(
         item {
             Box(
                 Modifier.fillMaxWidth().height(218.dp).clip(RoundedCornerShape(30.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFFFF713E), Color(0xFFFF9D45), Color(0xFFEF4F78))))
+                    .background(Brush.linearGradient(listOf(Color(0xFF17634C), Color(0xFF0B4034), Color(0xFF082F29))))
                     .padding(22.dp)
             ) {
                 Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.68f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Surface(color = Color.White.copy(alpha = 0.2f), shape = RoundedCornerShape(50)) {
+                    Surface(color = Color(0x33FFFFFF), shape = RoundedCornerShape(50)) {
                         Text("بازی چهارنفره", Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
@@ -59,7 +59,7 @@ fun HomeScreen(
                         style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
                     Text("دو تیم، چهار بازیکن، تا امتیاز ۷", color = Color.White.copy(alpha = 0.9f))
                     Button(onClick = onStartGame, colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White, contentColor = Color(0xFFDF542C))) {
+                        containerColor = Color(0xFFFFD27A), contentColor = Color(0xFF3B2A12))) {
                         Text("شروع بازی  ←", fontWeight = FontWeight.Bold)
                     }
                 }
