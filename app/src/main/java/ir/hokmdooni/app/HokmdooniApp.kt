@@ -68,7 +68,7 @@ fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamReposit
             bottomBar = {
                 NavigationBar {
                     listOf(Tab.HOME, Tab.GAME, Tab.PLAYERS, Tab.MORE).forEach { tab ->
-                        NavigationBarItem(selected = selectedTab == tab, onClick = { selectedTab = tab },
+                        NavigationBarItem(selected = if (tab == Tab.MORE) selectedTab in listOf(Tab.MORE, Tab.TEAMS, Tab.FINANCE, Tab.TROPHIES, Tab.UPDATE) else selectedTab == tab, onClick = { selectedTab = tab },
                             icon = { Text(tab.icon) }, label = { Text(tab.title) })
                     }
                 }
@@ -280,8 +280,11 @@ private fun GameScreen(
 private fun GameTable(bluePlayers: List<String>, orangePlayers: List<String>, handsPlayed: Int,
     lastWinner: HokmTeam?, lastPoints: Int) {
     val pulse by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (handsPlayed % 2 == 0) 1f else 1.05f,
+        targetValue = if (handsPlayed % 2 == 0) 1f else 1.07f,
         animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.45f), label = "card-pulse")
+    val cardTilt by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (handsPlayed % 2 == 0) -3f else 3f,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.4f), label = "card-tilt")
     Box(Modifier.fillMaxWidth().height(342.dp).clip(RoundedCornerShape(34.dp))
         .background(Brush.verticalGradient(listOf(Color(0xFF17634C), Color(0xFF0B4034), Color(0xFF082F29))))
         .border(2.dp, Color(0xFFC9A96A), RoundedCornerShape(34.dp))) {
@@ -290,15 +293,15 @@ private fun GameTable(bluePlayers: List<String>, orangePlayers: List<String>, ha
             PlayerSeat(bluePlayers.getOrNull(0) ?: "بازیکن اول", "آبی", Color(0xFF8ACBFF))
         }
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            PlayerSeat(bluePlayers.getOrNull(0) ?: "بازیکن اول", "آبی", Color(0xFF8ACBFF))
+            PlayerSeat(bluePlayers.getOrNull(1) ?: "بازیکن دوم", "آبی", Color(0xFF8ACBFF))
         }
         Column(Modifier.align(Alignment.CenterStart).padding(start = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            PlayerSeat(bluePlayers.getOrNull(1) ?: "بازیکن دوم", "آبی", Color(0xFF8ACBFF))
+            PlayerSeat(orangePlayers.getOrNull(0) ?: "بازیکن سوم", "نارنجی", Color(0xFFFFB36F))
         }
         Column(Modifier.align(Alignment.CenterEnd).padding(end = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             PlayerSeat(orangePlayers.getOrNull(1) ?: "بازیکن چهارم", "نارنجی", Color(0xFFFFB36F))
         }
-        Column(Modifier.align(Alignment.Center).graphicsLayer { scaleX = pulse; scaleY = pulse },
+        Column(Modifier.align(Alignment.Center).graphicsLayer { scaleX = pulse; scaleY = pulse; rotationZ = cardTilt },
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy((-18).dp)) {
                 TableCardBack(-13f, 7.dp)
