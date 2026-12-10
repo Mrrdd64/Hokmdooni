@@ -126,23 +126,23 @@ fun TeamStatsCard(team: TeamListItem, onClick: () -> Unit) {
 
 @Composable
 private fun TrophyMini(icon: String, title: String, count: Int, modifier: Modifier) {
-    Column(modifier.background(Color(0xFF33204F), RoundedCornerShape(15.dp)).padding(vertical = 9.dp, horizontal = 3.dp),
+    Column(modifier.background(Color(0xFFFFE4F0), RoundedCornerShape(15.dp)).padding(vertical = 9.dp, horizontal = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(icon, style = MaterialTheme.typography.titleLarge)
-        Text(count.toString(), color = Color(0xFFFFD36B), fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
-        Text(title, style = MaterialTheme.typography.labelSmall, maxLines = 1, color = Color(0xFFE7D8FF))
+        Text(count.toString(), color = Color(0xFFD65B91), fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
+        Text(title, style = MaterialTheme.typography.labelSmall, maxLines = 1, color = Color(0xFF80518A))
     }
 }
 
 @Composable
 private fun StatPill(icon: String, title: String, count: Int, modifier: Modifier) {
-    Row(modifier.background(Color(0xFF45235C), RoundedCornerShape(14.dp)).padding(10.dp),
+    Row(modifier.background(Color(0xFFF1DDF6), RoundedCornerShape(14.dp)).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         Text(icon)
         Spacer(Modifier.width(6.dp))
         Column {
-            Text(count.toString(), color = Color(0xFFFFD36B), fontWeight = FontWeight.Black)
-            Text(title, color = Color(0xFFE7D8FF), style = MaterialTheme.typography.labelSmall)
+            Text(count.toString(), color = Color(0xFFD65B91), fontWeight = FontWeight.Black)
+            Text(title, color = Color(0xFF80518A), style = MaterialTheme.typography.labelSmall)
         }
     }
 }
