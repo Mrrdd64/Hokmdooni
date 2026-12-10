@@ -52,21 +52,41 @@ class FinanceRepository(private val database: HokmDatabase) {
     }
 }
 
-class TrophyRepository(private val dao: TrophyDao) {
+class TrophyRepository(private val database: HokmDatabase) {
+    private val dao = database.trophyDao()
+    private val teams = database.teamDao()
     val awards: Flow<List<TrophyAwardEntity>> = dao.observeAwards()
 
     suspend fun award(
         matchId: String, teamId: Long, teamName: String, type: String,
         opponentId: Long, opponentName: String
     ) {
-        if (dao.countMatchAward(matchId, teamId, type) == 0) {
-            dao.insert(TrophyAwardEntity(
-                matchId = matchId, teamId = teamId, teamName = teamName, type = type,
-                opponentTeamId = opponentId, opponentName = opponentName
-            ))
+        database.withTransaction {
+            if (dao.countMatchAward(matchId, teamId, type) == 0) {
+                dao.insert(TrophyAwardEntity(
+                    matchId = matchId, teamId = teamId, teamName = teamName, type = type,
+                    opponentTeamId = opponentId, opponentName = opponentName
+                ))
+                teams.incrementTrophy(teamId, type)
+            }
         }
     }
 
-    suspend fun edit(award: TrophyAwardEntity) = dao.update(award)
-    suspend fun delete(id: Long) = dao.delete(id)
+    suspend fun edit(award: TrophyAwardEntity) {
+        database.withTransaction {
+            val old = dao.getAward(award.id) ?: return@withTransaction
+            if (old.teamId != award.teamId || old.type != award.type) {
+                teams.adjustTrophy(old.teamId, old.type, -1)
+                teams.adjustTrophy(award.teamId, award.type, 1)
+            }
+            dao.update(award)
+        }
+    }
+
+    suspend fun delete(id: Long) {
+        database.withTransaction {
+            dao.getAward(id)?.let { teams.adjustTrophy(it.teamId, it.type, -1) }
+            dao.delete(id)
+        }
+    }
 }
