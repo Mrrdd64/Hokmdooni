@@ -1,0 +1,28 @@
+package ir.hokmdooni.core.data
+
+import androidx.room.withTransaction
+import kotlinx.coroutines.flow.Flow
+
+class TeamRepository(private val database: HokmDatabase) {
+    private val teamDao = database.teamDao()
+    private val playerDao = database.playerDao()
+    val teams: Flow<List<TeamListItem>> = teamDao.observeTeamList()
+
+    suspend fun createTeam(rawName: String, firstPlayerId: Long, secondPlayerId: Long): Long {
+        val name = rawName.trim()
+        require(name.isNotEmpty()) { "نام تیم را وارد کن." }
+        require(name.length <= 40) { "نام تیم نباید بیشتر از ۴۰ نویسه باشد." }
+        require(firstPlayerId != secondPlayerId) { "دو عضو تیم باید متفاوت باشند." }
+        return database.withTransaction {
+            val ids = listOf(firstPlayerId, secondPlayerId)
+            require(playerDao.getPlayersByIds(ids).size == 2) { "یکی از بازیکنان انتخاب‌شده وجود ندارد." }
+            require(teamDao.countExistingMemberships(ids) == 0) { "هر بازیکن فقط می‌تواند عضو یک تیم باشد." }
+            val teamId = teamDao.insertTeam(TeamEntity(name = name))
+            teamDao.addMember(TeamMemberEntity(teamId, firstPlayerId, 1))
+            teamDao.addMember(TeamMemberEntity(teamId, secondPlayerId, 2))
+            teamId
+        }
+    }
+
+    suspend fun deleteTeam(teamId: Long) = teamDao.deleteTeam(teamId)
+}
