@@ -1,11 +1,18 @@
 package ir.hokmdooni.feature.finance
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ir.hokmdooni.core.data.FinanceRepository
@@ -23,37 +30,72 @@ fun FinanceScreen(repository: FinanceRepository) {
     var error by remember { mutableStateOf<String?>(null) }
     val money = remember { NumberFormat.getNumberInstance(Locale("fa", "IR")) }
 
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("حساب‌وکتاب تیم‌ها", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
-        Text("موجودی مثبت یعنی طلب؛ موجودی منفی یعنی بدهی.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+            Box(Modifier.size(54.dp).background(Brush.linearGradient(listOf(Color(0xFFFFD978), Color(0xFFB77A25))), RoundedCornerShape(17.dp)),
+                contentAlignment = Alignment.Center) { Text("🪙", style = MaterialTheme.typography.headlineMedium) }
+            Column {
+                Text("خزانه‌ی بازی", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
+                Text("حساب شفاف هر تیم و تسویه‌ی هر رقابت", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Surface(color = Color(0xFF1B2942), shape = RoundedCornerShape(19.dp),
+            border = BorderStroke(1.dp, Color(0xFF354A67))) {
+            Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("ℹ️")
+                Text("موجودی مثبت یعنی طلب؛ موجودی منفی یعنی بدهی. تسویه فقط پس از پایان بازی ثبت می‌شود.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
+        }
         if (balances.isEmpty()) {
-            Card { Text("هنوز تسویه‌ای ثبت نشده است. مبلغ بازی پس از پایان بازی به‌صورت خودکار ثبت می‌شود.", Modifier.padding(16.dp)) }
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF263753)), shape = RoundedCornerShape(22.dp)) {
+                Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("💰", style = MaterialTheme.typography.displayMedium)
+                    Text("صندوق هنوز خالی است", fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleLarge)
+                    Text("بعد از پایان اولین بازی، طلب و بدهی تیم‌ها اینجا ثبت می‌شود.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         } else {
-            Text("صندوق تیم‌ها", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("صندوق تیم‌ها", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
             balances.forEach { balance ->
-                Card {
-                    Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(balance.teamName, fontWeight = FontWeight.Bold)
+                Card(shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2942)),
+                    border = BorderStroke(1.dp, Color(0xFF354A67))) {
+                    Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Box(Modifier.size(38.dp).background(Color(0xFF354A67), CircleShape), contentAlignment = Alignment.Center) {
+                                Text(if (balance.balance >= 0) "⬆️" else "⬇️")
+                            }
+                            Text(balance.teamName, fontWeight = FontWeight.Bold)
+                        }
                         Text("${money.format(balance.balance)} تومان",
-                            color = if (balance.balance >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                            fontWeight = FontWeight.Bold)
+                            color = if (balance.balance >= 0) Color(0xFF69D8B8) else Color(0xFFFF806B),
+                            fontWeight = FontWeight.Black)
                     }
                 }
             }
         }
-        Text("تاریخچه تسویه‌ها", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        if (entries.isEmpty()) Text("تراکنشی ثبت نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("تاریخچه تسویه‌ها", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+        if (entries.isEmpty()) Text("هنوز تراکنشی ثبت نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
             items(entries, key = { it.settlementId + ":" + it.teamId }) { entry ->
-                Card {
+                Card(shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2942)),
+                    border = BorderStroke(1.dp, Color(0xFF354A67))) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(entry.description + " · " + entry.teamName, fontWeight = FontWeight.Bold)
-                        Text("طرف حساب: ${entry.counterpartyName}")
+                        Text(entry.description + " · " + entry.teamName, fontWeight = FontWeight.Black)
+                        Text("طرف حساب: ${entry.counterpartyName}", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall)
                         Text("${money.format(kotlin.math.abs(entry.amount))} تومان",
-                            color = if (entry.amount >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                            color = if (entry.amount >= 0) Color(0xFF69D8B8) else Color(0xFFFF806B), fontWeight = FontWeight.Bold)
                         Row {
                             TextButton(onClick = { editing = entry.settlementId; amountText = kotlin.math.abs(entry.amount).toString(); error = null }) { Text("ویرایش مبلغ") }
-                            TextButton(onClick = { scope.launch { repository.deleteSettlement(entry.settlementId) } }) { Text("حذف تسویه", color = MaterialTheme.colorScheme.error) }
+                            TextButton(onClick = { scope.launch { repository.deleteSettlement(entry.settlementId) } }) {
+                                Text("حذف تسویه", color = MaterialTheme.colorScheme.error)
+                            }
                         }
                     }
                 }
