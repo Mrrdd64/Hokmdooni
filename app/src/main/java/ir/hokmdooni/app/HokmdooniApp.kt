@@ -124,7 +124,13 @@ fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamReposit
                     Tab.TEAMS -> TeamsScreen(teamRepository, playerRepository)
                     Tab.FINANCE -> FinanceScreen(financeRepository)
                     Tab.TROPHIES -> TrophiesScreen(trophyRepository)
-                    Tab.UPDATE -> ReleaseUpdaterCard()\n                    Tab.MORE -> MoreScreen(\n                        onTeams = { selectedTab = Tab.TEAMS },\n                        onFinance = { selectedTab = Tab.FINANCE },\n                        onTrophies = { selectedTab = Tab.TROPHIES },\n                        onUpdate = { selectedTab = Tab.UPDATE }\n                    )
+                    Tab.UPDATE -> ReleaseUpdaterCard()
+                    Tab.MORE -> MoreScreen(
+                        onTeams = { selectedTab = Tab.TEAMS },
+                        onFinance = { selectedTab = Tab.FINANCE },
+                        onTrophies = { selectedTab = Tab.TROPHIES },
+                        onUpdate = { selectedTab = Tab.UPDATE }
+                    )
                 }
             }
         }
@@ -403,6 +409,51 @@ private fun VictoryPanel(name: String, blueScore: Int, orangeScore: Int, onNewMa
                 Text("نتیجه نهایی  " + blueScore + "  ـ  " + orangeScore, color = Color(0xFFD6E9E0))
                 Button(onClick = onNewMatch, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC45B),
                     contentColor = Color(0xFF51320B))) { Text("شروع یک بازی تازه", fontWeight = FontWeight.Bold) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoreScreen(onTeams: () -> Unit, onFinance: () -> Unit, onTrophies: () -> Unit, onUpdate: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("بخش‌های همراه", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
+            Text("مدیریت میز، حساب‌ها و افتخارات بازی", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            MoreTile("تیم‌ها", "ساخت و مدیریت زوج‌ها", "🤝", Color(0xFF178A70), Modifier.weight(1f), onTeams)
+            MoreTile("حساب‌وکتاب", "طلب، بدهی و تسویه", "🪙", Color(0xFFC18A2C), Modifier.weight(1f), onFinance)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            MoreTile("جام‌ها", "کُت، حاکم‌کُت و هویج", "🏆", Color(0xFFB94D70), Modifier.weight(1f), onTrophies)
+            MoreTile("بروزرسانی", "دریافت نسخه جدید", "⬆️", Color(0xFF5376C9), Modifier.weight(1f), onUpdate)
+        }
+        Surface(color = Color(0xFF123F35), shape = RoundedCornerShape(24.dp)) {
+            Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("🃏", style = MaterialTheme.typography.displaySmall)
+                Column {
+                    Text("حکم‌دونی؛ دورهمی ادامه دارد", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("اطلاعات بازی‌ها روی همین دستگاه نگهداری می‌شود.", color = Color(0xFFD8EEE4),
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoreTile(title: String, subtitle: String, emoji: String, accent: Color, modifier: Modifier, onClick: () -> Unit) {
+    Card(modifier = modifier.height(142.dp), onClick = onClick, shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+        Column(Modifier.fillMaxSize().padding(15.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center) { Text(emoji, style = MaterialTheme.typography.titleLarge) }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, fontWeight = FontWeight.Black)
+                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
