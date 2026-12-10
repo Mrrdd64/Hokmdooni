@@ -124,6 +124,7 @@ private fun ScorePanel(name: String, score: Int, emoji: String, modifier: Modifi
 
 @Composable
 private fun MoreScreen() {
+    ReleaseUpdaterCard()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("بخش‌های حکم‌دونی", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         MoreRow("🤝", "تیم‌ها", "ساخت زوج‌ها و ترکیب تیم‌ها")
