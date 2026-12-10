@@ -1,40 +1,54 @@
 package ir.hokmdooni.designsystem
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
-private val Cream = Color(0xFFFFF4DE)
-private val White = Color(0xFFFFFEFA)
-private val Navy = Color(0xFF34405C)
-private val Coral = Color(0xFFFF6B81)
-private val Purple = Color(0xFF9875E8)
-private val Mint = Color(0xFF66DDAA)
+private val CandyCream = Color(0xFFFFF3FB)
+private val CandyWhite = Color(0xFFFFFEFF)
+private val CandyInk = Color(0xFF49305F)
+private val CandyPink = Color(0xFFFF5D9E)
+private val CandyPurple = Color(0xFF9A5BEE)
+private val CandyBlue = Color(0xFF4BBDF2)
+private val CandyMint = Color(0xFF48D5B0)
 
-private val GameColors = lightColorScheme(
-    primary = Coral, onPrimary = White,
-    primaryContainer = Color(0xFFFFDCE2), onPrimaryContainer = Color(0xFF702C3B),
-    secondary = Purple, onSecondary = White,
-    secondaryContainer = Color(0xFFE8DEFF), onSecondaryContainer = Color(0xFF40316E),
-    tertiary = Mint, onTertiary = Color(0xFF174B3C),
-    tertiaryContainer = Color(0xFFD9F8E9), onTertiaryContainer = Color(0xFF245A48),
-    background = Cream, onBackground = Navy,
-    surface = White, onSurface = Navy,
-    surfaceVariant = Color(0xFFFFEBD0), onSurfaceVariant = Color(0xFF68718A),
-    outline = Color(0xFFE5CBA9), error = Color(0xFFBA344F), onError = White
+private val CandyColors = lightColorScheme(
+    primary = CandyPink,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFD8EA),
+    onPrimaryContainer = Color(0xFF76264C),
+    secondary = CandyPurple,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFEBDDFF),
+    onSecondaryContainer = Color(0xFF4B2879),
+    tertiary = CandyBlue,
+    onTertiary = Color(0xFF123E62),
+    tertiaryContainer = Color(0xFFD8F4FF),
+    onTertiaryContainer = Color(0xFF16496A),
+    background = CandyCream,
+    onBackground = CandyInk,
+    surface = CandyWhite,
+    onSurface = CandyInk,
+    surfaceVariant = Color(0xFFFFE5F1),
+    onSurfaceVariant = Color(0xFF896A91),
+    outline = Color(0xFFECC4D9),
+    error = Color(0xFFBC3159),
+    onError = Color.White
 )
 
-private val GameShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp), small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp), large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(34.dp)
+private val CandyShapes = Shapes(
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(17.dp),
+    medium = RoundedCornerShape(23.dp),
+    large = RoundedCornerShape(29.dp),
+    extraLarge = RoundedCornerShape(36.dp)
 )
 
 @Composable
 fun HokmdooniTheme(darkTheme: Boolean = false, content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = GameColors, shapes = GameShapes, content = content)
+    MaterialTheme(colorScheme = CandyColors, shapes = CandyShapes, content = content)
 }
