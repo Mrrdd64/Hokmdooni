@@ -46,3 +46,46 @@ interface TeamDao {
     @Query("DELETE FROM teams WHERE id = :teamId")
     suspend fun deleteTeam(teamId: Long)
 }
+
+
+@Dao
+interface FinanceDao {
+    @Query("SELECT settlementId, teamId, teamName, counterpartyTeamId, counterpartyName, amount, description, createdAt FROM finance_entries ORDER BY createdAt DESC, id DESC")
+    fun observeEntries(): Flow<List<FinanceHistoryItem>>
+
+    @Query("SELECT teamId, teamName, SUM(amount) AS balance FROM finance_entries GROUP BY teamId, teamName ORDER BY teamName")
+    fun observeBalances(): Flow<List<TeamBalance>>
+
+    @Query("SELECT COUNT(*) FROM finance_entries WHERE settlementId = :settlementId")
+    suspend fun countSettlement(settlementId: String): Int
+
+    @Query("SELECT * FROM finance_entries WHERE settlementId = :settlementId")
+    suspend fun getSettlement(settlementId: String): List<FinanceEntryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(entry: FinanceEntryEntity): Long
+
+    @androidx.room.Update
+    suspend fun update(entry: FinanceEntryEntity)
+
+    @Query("DELETE FROM finance_entries WHERE settlementId = :settlementId")
+    suspend fun deleteSettlement(settlementId: String)
+}
+
+@Dao
+interface TrophyDao {
+    @Query("SELECT * FROM trophy_awards ORDER BY createdAt DESC, id DESC")
+    fun observeAwards(): Flow<List<TrophyAwardEntity>>
+
+    @Query("SELECT COUNT(*) FROM trophy_awards WHERE matchId = :matchId AND teamId = :teamId AND type = :type")
+    suspend fun countMatchAward(matchId: String, teamId: Long, type: String): Int
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(award: TrophyAwardEntity): Long
+
+    @androidx.room.Update
+    suspend fun update(award: TrophyAwardEntity)
+
+    @Query("DELETE FROM trophy_awards WHERE id = :id")
+    suspend fun delete(id: Long)
+}

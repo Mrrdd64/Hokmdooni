@@ -53,6 +53,8 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:players"))
     implementation(project(":feature:teams"))
+    implementation(project(":feature:finance"))
+    implementation(project(":feature:trophies"))
     implementation(libs.androidx.room.runtime)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.activity.compose)

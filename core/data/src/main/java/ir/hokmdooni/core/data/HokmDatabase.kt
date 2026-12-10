@@ -6,15 +6,37 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [PlayerEntity::class, TeamEntity::class, TeamMemberEntity::class],
-    version = 1,
+    entities = [PlayerEntity::class, TeamEntity::class, TeamMemberEntity::class, FinanceEntryEntity::class, TrophyAwardEntity::class],
+    version = 2,
     exportSchema = true
 )
 abstract class HokmDatabase : RoomDatabase() {
     abstract fun playerDao(): PlayerDao
     abstract fun teamDao(): TeamDao
+    abstract fun financeDao(): FinanceDao
+    abstract fun trophyDao(): TrophyDao
 
     companion object {
+        private val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("""CREATE TABLE IF NOT EXISTS finance_entries (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    settlementId TEXT NOT NULL, teamId INTEGER NOT NULL, teamName TEXT NOT NULL,
+                    counterpartyTeamId INTEGER NOT NULL, counterpartyName TEXT NOT NULL,
+                    amount INTEGER NOT NULL, description TEXT NOT NULL, createdAt INTEGER NOT NULL
+                )""")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_finance_entries_settlementId ON finance_entries(settlementId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_finance_entries_teamId ON finance_entries(teamId)")
+                db.execSQL("""CREATE TABLE IF NOT EXISTS trophy_awards (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    matchId TEXT NOT NULL, teamId INTEGER NOT NULL, teamName TEXT NOT NULL,
+                    type TEXT NOT NULL, opponentTeamId INTEGER NOT NULL, opponentName TEXT NOT NULL,
+                    createdAt INTEGER NOT NULL
+                )""")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_trophy_awards_matchId ON trophy_awards(matchId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_trophy_awards_teamId ON trophy_awards(teamId)")
+            }
+        }
         @Volatile private var instance: HokmDatabase? = null
 
         fun getInstance(context: Context): HokmDatabase =
@@ -23,7 +45,7 @@ abstract class HokmDatabase : RoomDatabase() {
                     context.applicationContext,
                     HokmDatabase::class.java,
                     "hokmdooni.db"
-                ).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
             }
     }
 }
