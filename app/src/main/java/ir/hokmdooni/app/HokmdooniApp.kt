@@ -154,6 +154,8 @@ private fun GameScreen(
     var blueTeamId by remember { mutableStateOf<Long?>(null) }
     var orangeTeamId by remember { mutableStateOf<Long?>(null) }
     var choosingSide by remember { mutableStateOf<HokmTeam?>(null) }
+    var celebration by remember { mutableStateOf(CelebrationKind.NONE) }
+    var celebrationWinnerName by remember { mutableStateOf("") }
     LaunchedEffect(teams) {
         if (blueTeamId == null) blueTeamId = teams.getOrNull(0)?.id
         if (orangeTeamId == null) orangeTeamId = teams.firstOrNull { it.id != blueTeamId }?.id
@@ -164,6 +166,12 @@ private fun GameScreen(
     val orangeTeam = teams.firstOrNull { it.id == orangeTeamId }
     val validTeams = blueTeam != null && orangeTeam != null && blueTeam.id != orangeTeam.id
     val validAmount = amount.toLongOrNull()?.let { it > 0 } == true
+    LaunchedEffect(state.winner) {
+        if (state.winner != null) {
+            celebrationWinnerName = if (state.winner == HokmTeam.BLUE) blueTeam?.name.orEmpty() else orangeTeam?.name.orEmpty()
+            celebration = CelebrationKind.MATCH
+        }
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -215,12 +223,7 @@ private fun GameScreen(
                     Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp), tonalElevation = 2.dp) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text("نوع برد این دست", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                                HokmHandType.entries.forEach { type ->
-                                    FilterChip(selected = selectedHandType == type, onClick = { selectedHandType = type },
-                                        label = { Text(type.title + " · " + type.points) }, modifier = Modifier.weight(1f))
-                                }
-                            }
+                            HandTypeSelector(selected = selectedHandType, onSelect = { selectedHandType = it })
                             OutlinedTextField(
                                 value = amount,
                                 onValueChange = { onAmountChange(it.filter(Char::isDigit)) },
@@ -230,18 +233,24 @@ private fun GameScreen(
                                 singleLine = true, enabled = state.handsPlayed == 0
                             )
                             Text("کدام تیم این دست را برد؟", fontWeight = FontWeight.Bold)
-                            Button(
-                                onClick = { onHandWon(HokmTeam.BLUE, selectedHandType, blueTeam!!.id, blueTeam.name, orangeTeam!!.id, orangeTeam.name) },
-                                modifier = Modifier.fillMaxWidth().height(54.dp), enabled = validTeams && validAmount,
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2)),
-                                shape = RoundedCornerShape(17.dp)
-                            ) { Text("🔵  " + blueTeam?.name + "  ·  " + selectedHandType.points + " امتیاز", fontWeight = FontWeight.Bold) }
-                            Button(
-                                onClick = { onHandWon(HokmTeam.ORANGE, selectedHandType, blueTeam!!.id, blueTeam.name, orangeTeam!!.id, orangeTeam.name) },
-                                modifier = Modifier.fillMaxWidth().height(54.dp), enabled = validTeams && validAmount,
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE97828)),
-                                shape = RoundedCornerShape(17.dp)
-                            ) { Text("🟠  " + orangeTeam?.name + "  ·  " + selectedHandType.points + " امتیاز", fontWeight = FontWeight.Bold) }
+                            WinnerTeamButton(blueTeam!!.name, Color(0xFF39A9F5), validTeams && validAmount) {
+                                celebrationWinnerName = blueTeam.name
+                                celebration = when (selectedHandType) {
+                                    HokmHandType.SINGLE -> CelebrationKind.HAND
+                                    HokmHandType.KOT -> CelebrationKind.KOT
+                                    HokmHandType.HAKEM_KOT -> CelebrationKind.HAKEM_KOT
+                                }
+                                onHandWon(HokmTeam.BLUE, selectedHandType, blueTeam.id, blueTeam.name, orangeTeam!!.id, orangeTeam.name)
+                            }
+                            WinnerTeamButton(orangeTeam!!.name, Color(0xFFFF9748), validTeams && validAmount) {
+                                celebrationWinnerName = orangeTeam.name
+                                celebration = when (selectedHandType) {
+                                    HokmHandType.SINGLE -> CelebrationKind.HAND
+                                    HokmHandType.KOT -> CelebrationKind.KOT
+                                    HokmHandType.HAKEM_KOT -> CelebrationKind.HAKEM_KOT
+                                }
+                                onHandWon(HokmTeam.ORANGE, selectedHandType, blueTeam!!.id, blueTeam.name, orangeTeam.id, orangeTeam.name)
+                            }
                             Text("تک = ۱  ·  کُت = ۲  ·  حاکم‌کُتی = ۳ امتیاز",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
@@ -252,6 +261,9 @@ private fun GameScreen(
                 }
             }
         }
+    }
+    if (celebration != CelebrationKind.NONE) {
+        GameCelebrationOverlay(celebration, celebrationWinnerName) { celebration = CelebrationKind.NONE }
     }
     if (choosingSide != null) {
         val side = choosingSide!!
