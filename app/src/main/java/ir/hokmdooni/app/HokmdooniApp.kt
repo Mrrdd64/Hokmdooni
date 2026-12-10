@@ -1,10 +1,13 @@
 package ir.hokmdooni.app
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
@@ -59,36 +62,10 @@ fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamReposit
     val teams by teamRepository.teams.collectAsState(initial = emptyList())
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(
-            topBar = {
-                TopAppBar(title = {
-                    Column {
-                        Text("حکم‌دونی", fontWeight = FontWeight.Black)
-                        Text(selectedTab.title, style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                })
-            },
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = { CandyTopBar(selectedTab.title) },
             bottomBar = {
-                NavigationBar {
-                    listOf(Tab.HOME, Tab.GAME, Tab.PLAYERS, Tab.MORE).forEach { tab ->
-                        val isSelected = if (tab == Tab.MORE) {
-                            selectedTab in listOf(Tab.MORE, Tab.TEAMS, Tab.FINANCE, Tab.TROPHIES, Tab.UPDATE)
-                        } else selectedTab == tab
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = { selectedTab = tab },
-                            icon = {
-                                IconArtwork(
-                                    tab.glyph,
-                                    tint = if (isSelected) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    size = 23.dp
-                                )
-                            },
-                            label = { Text(tab.title, maxLines = 1) }
-                        )
-                    }
-                }
+                CandyNavigationBar(selectedTab = selectedTab, onSelect = { selectedTab = it })
             }
         ) { padding ->
             AnimatedContent(
@@ -302,13 +279,15 @@ private fun GameScreen(
 
 @Composable
 private fun TeamChoiceCard(label: String, teamName: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Card(modifier = modifier, onClick = onClick, shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+    Card(modifier = modifier.height(94.dp).border(1.5.dp, Color.White, RoundedCornerShape(22.dp)),
+        onClick = onClick, shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFE6F2)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 1.dp)) {
+        Column(Modifier.fillMaxSize().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(teamName, fontWeight = FontWeight.Black, maxLines = 1)
-            Text("تغییر تیم  ↻", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = Color(0xFF9C5C91), fontWeight = FontWeight.Bold)
+            Text(teamName, fontWeight = FontWeight.Black, color = Color(0xFF49305F), maxLines = 1)
+            Text("✦ تغییر تیم", style = MaterialTheme.typography.labelSmall, color = Color(0xFF9B55D7), fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -316,25 +295,28 @@ private fun TeamChoiceCard(label: String, teamName: String, modifier: Modifier =
 @Composable
 private fun ScorePanel(name: String, score: Int, accent: Color, modifier: Modifier = Modifier, target: Int) {
     val animatedScore by androidx.compose.animation.core.animateIntAsState(score,
-        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.55f), label = "score-counter")
-    Card(modifier = modifier, shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
-        Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(Modifier.size(9.dp).clip(CircleShape).background(accent))
-                Text(name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.42f, stiffness = 330f),
+        label = "candy-score-counter")
+    val end = Color(red = (accent.red * .62f).coerceIn(0f, 1f),
+        green = (accent.green * .70f).coerceIn(0f, 1f), blue = (accent.blue * .78f).coerceIn(0f, 1f))
+    Card(modifier = modifier.height(150.dp).border(2.dp, Color.White, RoundedCornerShape(25.dp)),
+        shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)) {
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(accent, end))).padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Surface(color = Color.White.copy(alpha = .22f), shape = CircleShape) {
+                Text(name, Modifier.padding(horizontal = 10.dp, vertical = 4.dp), color = Color.White,
+                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, maxLines = 1)
             }
-            Text(animatedScore.toString(), style = MaterialTheme.typography.displayMedium, color = accent, fontWeight = FontWeight.Black)
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(animatedScore.toString(), color = Color.White, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Black)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 repeat(target) { index ->
-                    Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(50))
-                        .background(if (index < score) accent else accent.copy(alpha = 0.15f)))
+                    Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(50))
+                        .background(if (index < score) Color.White else Color.White.copy(alpha = .24f)))
                 }
             }
-            Text("از " + target + " امتیاز", style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("از $target امتیاز", color = Color.White.copy(alpha = .95f),
+                style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -344,17 +326,25 @@ private fun VictoryPanel(name: String, blueScore: Int, orangeScore: Int, onNewMa
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
     androidx.compose.animation.AnimatedVisibility(visible = visible,
-        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(initialScale = 0.82f)) {
-        Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF123F35))) {
-            Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(initialScale = 0.72f)) {
+        Card(shape = RoundedCornerShape(32.dp), colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+            elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)) {
+            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(
+                listOf(Color(0xFFFFD86B), Color(0xFFFFA34B), Color(0xFFEF6C9D))))
+                .border(3.dp, Color.White, RoundedCornerShape(32.dp)).padding(22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("🏆", style = MaterialTheme.typography.displayLarge)
-                Text("قهرمان بازی!", color = Color(0xFFFFD98A), style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Black)
-                Text(name, color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("نتیجه نهایی  " + blueScore + "  ـ  " + orangeScore, color = Color(0xFFD6E9E0))
-                Button(onClick = onNewMatch, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC45B),
-                    contentColor = Color(0xFF51320B))) { Text("شروع یک بازی تازه", fontWeight = FontWeight.Bold) }
+                Text("قهرمان بازی!", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+                Text(name, color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+                Surface(color = Color.White.copy(alpha = .22f), shape = CircleShape) {
+                    Text("نتیجه نهایی  $blueScore  ـ  $orangeScore",
+                        Modifier.padding(horizontal = 15.dp, vertical = 7.dp), color = Color.White, fontWeight = FontWeight.Bold)
+                }
+                Button(onClick = onNewMatch, shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF75408E)),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)) {
+                    Text("شروع یک بازی تازه", fontWeight = FontWeight.Black)
+                }
             }
         }
     }
@@ -411,5 +401,53 @@ private fun PlaceholderScreen(title: String, description: String, emoji: String)
         Text(emoji, style = MaterialTheme.typography.displayLarge)
         Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
         Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun CandyTopBar(title: String) {
+    Box(Modifier.fillMaxWidth().height(64.dp)
+        .background(Brush.horizontalGradient(listOf(Color(0xFF9B55E8), Color(0xFF6D63D9), Color(0xFF42A9E8))))) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text("حکم‌دونی", color = Color.White, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleLarge)
+                Text(title, color = Color.White.copy(alpha = .88f), style = MaterialTheme.typography.labelSmall)
+            }
+            Box(Modifier.size(42.dp).clip(CircleShape).background(Color.White.copy(alpha = .20f))
+                .border(1.5.dp, Color.White.copy(alpha = .85f), CircleShape), contentAlignment = Alignment.Center) {
+                IconArtwork("crown", tint = Color.White, size = 25.dp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CandyNavigationBar(selectedTab: Tab, onSelect: (Tab) -> Unit) {
+    val tabs = listOf(Tab.HOME, Tab.GAME, Tab.PLAYERS, Tab.MORE)
+    Surface(color = Color.White, shadowElevation = 14.dp,
+        shape = RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            tabs.forEach { tab ->
+                val selected = if (tab == Tab.MORE) {
+                    selectedTab in listOf(Tab.MORE, Tab.TEAMS, Tab.FINANCE, Tab.TROPHIES, Tab.UPDATE)
+                } else selectedTab == tab
+                val scale by animateFloatAsState(if (selected) 1.04f else 1f,
+                    spring(dampingRatio = .55f, stiffness = 420f), label = "nav-bounce-${tab.name}")
+                Column(
+                    Modifier.weight(1f).graphicsLayer { scaleX = scale; scaleY = scale }
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(if (selected) Brush.verticalGradient(listOf(Color(0xFFB36AF2), Color(0xFF7955D9)))
+                            else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)))
+                        .clickable { onSelect(tab) }.padding(vertical = 5.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    IconArtwork(tab.glyph, tint = if (selected) Color.White else Color(0xFF9875A4), size = 23.dp)
+                    Text(tab.title, maxLines = 1, color = if (selected) Color.White else Color(0xFF9875A4),
+                        style = MaterialTheme.typography.labelSmall, fontWeight = if (selected) FontWeight.Black else FontWeight.Medium)
+                }
+            }
+        }
     }
 }
