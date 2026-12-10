@@ -72,8 +72,8 @@ fun HomeScreen(
                             Text("۱",color=Color.White,fontWeight=FontWeight.Black)
                         }
                         Column {
-                            Text("مهمان",color=Navy,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelMedium)
-                            Text("سطح ۱",color=Navy.copy(alpha=.6f),style=MaterialTheme.typography.labelSmall)
+                            Text("پروفایل محلی",color=Navy,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelMedium)
+                            Text("روی این دستگاه",color=Navy.copy(alpha=.6f),style=MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -109,7 +109,7 @@ fun HomeScreen(
                         MiniCard("♥",Coral,Modifier.padding(bottom=7.dp))
                     }
                     Surface(color=Orange,shape=CircleShape,shadowElevation=4.dp) {
-                        Text("VIP TABLE",Modifier.padding(horizontal=9.dp,vertical=4.dp),color=Navy,fontWeight=FontWeight.Black,style=MaterialTheme.typography.labelSmall)
+                        Text("میز حکم‌دونی",Modifier.padding(horizontal=9.dp,vertical=4.dp),color=Navy,fontWeight=FontWeight.Black,style=MaterialTheme.typography.labelSmall)
                     }
                 }
             }
