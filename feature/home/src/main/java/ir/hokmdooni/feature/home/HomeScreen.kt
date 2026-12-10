@@ -302,7 +302,7 @@ private fun HomeIcon(kind: String, tint: Color, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val sx = size.width / 24f
         val sy = size.height / 24f
-        androidx.compose.ui.graphics.drawscope.scale(sx, sy, pivot = Offset.Zero) {
+        scale(sx, sy, pivot = Offset.Zero) {
             val stroke = 2f
             fun line(a: Offset, b: Offset) = drawLine(tint, a, b, stroke, cap = StrokeCap.Round)
             fun circle(x: Float, y: Float, r: Float) = drawCircle(tint, r, Offset(x, y), style = Stroke(stroke))
