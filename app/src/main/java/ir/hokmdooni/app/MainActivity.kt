@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import ir.hokmdooni.core.data.HokmDatabase
 import ir.hokmdooni.core.data.PlayerRepository
+import ir.hokmdooni.core.data.TeamRepository
 import ir.hokmdooni.designsystem.HokmdooniTheme
 
 class MainActivity : ComponentActivity() {
@@ -12,9 +13,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val database = HokmDatabase.getInstance(applicationContext)
         val playerRepository = PlayerRepository(database.playerDao())
+        val teamRepository = TeamRepository(database)
         setContent {
             HokmdooniTheme {
-                HokmdooniApp(playerRepository = playerRepository)
+                HokmdooniApp(playerRepository = playerRepository, teamRepository = teamRepository)
             }
         }
     }
