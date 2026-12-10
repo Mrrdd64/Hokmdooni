@@ -280,14 +280,14 @@ private fun GameScreen(
 private fun GameTable(bluePlayers: List<String>, orangePlayers: List<String>, handsPlayed: Int,
     lastWinner: HokmTeam?, lastPoints: Int) {
     val pulse by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (handsPlayed == 0) 1f else 1.05f,
+        targetValue = if (handsPlayed % 2 == 0) 1f else 1.05f,
         animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.45f), label = "card-pulse")
     Box(Modifier.fillMaxWidth().height(342.dp).clip(RoundedCornerShape(34.dp))
         .background(Brush.verticalGradient(listOf(Color(0xFF17634C), Color(0xFF0B4034), Color(0xFF082F29))))
         .border(2.dp, Color(0xFFC9A96A), RoundedCornerShape(34.dp))) {
         Box(Modifier.fillMaxWidth().padding(12.dp).height(318.dp).border(1.dp, Color(0x66D9BD83), RoundedCornerShape(27.dp)))
         Column(Modifier.align(Alignment.TopCenter).padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            PlayerSeat(orangePlayers.getOrNull(0) ?: "بازیکن سوم", "نارنجی", Color(0xFFFFB36F))
+            PlayerSeat(bluePlayers.getOrNull(0) ?: "بازیکن اول", "آبی", Color(0xFF8ACBFF))
         }
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             PlayerSeat(bluePlayers.getOrNull(0) ?: "بازیکن اول", "آبی", Color(0xFF8ACBFF))
