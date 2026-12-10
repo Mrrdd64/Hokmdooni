@@ -25,9 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 private val Gold = Color(0xFFFFC857)
-private val Blue = Color(0xFF64B5FF)
-private val Coral = Color(0xFFFF806B)
-private val Mint = Color(0xFF57D6B0)
+private val Blue = Color(0xFFD34BFF)
+private val Coral = Color(0xFFFF8B24)
+private val Mint = Color(0xFFFFA82E)
 
 @Composable
 fun HomeScreen(
@@ -70,7 +70,7 @@ fun HomeScreen(
         item {
             Box(
                 Modifier.fillMaxWidth().height(238.dp).clip(RoundedCornerShape(30.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF314E70), Color(0xFF172D49), Color(0xFF14233A))))
+                    .background(Brush.linearGradient(listOf(Color(0xFF4A126A), Color(0xFF2A0A48), Color(0xFF18052F))))
             ) {
                 Box(Modifier.align(Alignment.TopEnd).offset(x = 22.dp, y = (-25).dp).size(170.dp)
                     .clip(CircleShape).background(Color(0x18FFFFFF)))
@@ -107,7 +107,7 @@ fun HomeScreen(
                         PlayingCard("♠", Blue, Modifier.padding(top = 18.dp))
                         PlayingCard("♥", Coral, Modifier.padding(bottom = 8.dp))
                     }
-                    Surface(color = Color(0xFF263F5F), shape = CircleShape) {
+                    Surface(color = Color(0xFF542071), shape = CircleShape) {
                         Text("LV. 01", Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                             color = Gold, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelSmall)
                     }
@@ -139,9 +139,9 @@ fun HomeScreen(
         }
         item {
             Surface(
-                color = Color(0xFF1B2942),
+                color = Color(0xFF2A1048),
                 shape = RoundedCornerShape(22.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF354A67))
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF70438C))
             ) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
