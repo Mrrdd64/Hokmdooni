@@ -1,41 +1,63 @@
 package ir.hokmdooni.designsystem
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 
-private val Orange = Color(0xFFFF6B35)
-private val Purple = Color(0xFF7057E8)
-private val Teal = Color(0xFF16B8A6)
+private val Night = Color(0xFF101A2D)
+private val Panel = Color(0xFF1B2942)
+private val PanelRaised = Color(0xFF263753)
+private val Gold = Color(0xFFFFC857)
+private val GoldSoft = Color(0xFFFFE3A0)
+private val Mint = Color(0xFF57D6B0)
+private val Coral = Color(0xFFFF806B)
+private val Ink = Color(0xFFF5F2EA)
+private val Muted = Color(0xFFB4C0D3)
 
-private val LightColors = lightColorScheme(
-    primary = Orange, onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFE2D6), onPrimaryContainer = Color(0xFF64220B),
-    secondary = Purple, onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE9E2FF), onSecondaryContainer = Color(0xFF29166F),
-    tertiary = Teal, onTertiary = Color.White,
-    background = Color(0xFFFFF8F2), onBackground = Color(0xFF282333),
-    surface = Color.White, onSurface = Color(0xFF282333),
-    surfaceVariant = Color(0xFFF3EDF5), onSurfaceVariant = Color(0xFF716879),
-    outline = Color(0xFFE5DCE7)
+private val GameColors = darkColorScheme(
+    primary = Gold,
+    onPrimary = Color(0xFF34230A),
+    primaryContainer = Color(0xFF60491D),
+    onPrimaryContainer = GoldSoft,
+    secondary = Color(0xFF78B8FF),
+    onSecondary = Color(0xFF092747),
+    secondaryContainer = Color(0xFF244B70),
+    onSecondaryContainer = Color(0xFFD8EAFF),
+    tertiary = Mint,
+    onTertiary = Color(0xFF06382D),
+    tertiaryContainer = Color(0xFF145545),
+    onTertiaryContainer = Color(0xFFBDF7E7),
+    background = Night,
+    onBackground = Ink,
+    surface = Panel,
+    onSurface = Ink,
+    surfaceVariant = PanelRaised,
+    onSurfaceVariant = Muted,
+    outline = Color(0xFF536681),
+    error = Coral,
+    onError = Color(0xFF3B100A)
 )
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFFFF9A73), onPrimary = Color(0xFF4A1605),
-    primaryContainer = Color(0xFF743016), onPrimaryContainer = Color(0xFFFFDBCC),
-    secondary = Color(0xFFC5B8FF), onSecondary = Color(0xFF30206D),
-    tertiary = Color(0xFF72DCCB),
-    background = Color(0xFF191522), surface = Color(0xFF241F2E),
-    surfaceVariant = Color(0xFF342D40), onSurface = Color(0xFFF8F1FA),
-    onSurfaceVariant = Color(0xFFC2B8CB), outline = Color(0xFF51475D)
+
+private val GameShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(34.dp)
 )
 
 @Composable
 fun HokmdooniTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(colorScheme = if (darkTheme) DarkColors else LightColors, content = content)
+    MaterialTheme(
+        colorScheme = GameColors,
+        shapes = GameShapes,
+        content = content
+    )
 }
