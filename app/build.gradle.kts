@@ -1,18 +1,29 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+val productConfig = Properties().apply {
+    val configFile = rootProject.file("product/app-config/product.properties")
+    if (configFile.isFile) configFile.inputStream().use { load(it) }
+}
+val productName = productConfig.getProperty("product.name", "حکم‌دونی")
+val productApplicationId = productConfig.getProperty("product.applicationId", "ir.hokmdooni.app")
+val escapedProductName = productName.replace("\\", "\\\\").replace("\"", "\\\"")
+
 android {
     namespace = "ir.hokmdooni.app"
     compileSdk = 37
     defaultConfig {
-        applicationId = "ir.hokmdooni.app"
+        applicationId = productApplicationId
         minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
-        manifestPlaceholders["appLabel"] = "حکم‌دونی"
-        buildConfigField("String", "PRODUCT_NAME", "\"حکم‌دونی\"")
+        manifestPlaceholders["appLabel"] = productName
+        buildConfigField("String", "PRODUCT_NAME", "\"$escapedProductName\"")
     }
     signingConfigs {
         create("release") {
