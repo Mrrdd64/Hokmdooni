@@ -55,10 +55,14 @@ fun TrophiesScreen(repository: TrophyRepository) {
     }
     editing?.let { award ->
         var selected by remember(award) { mutableStateOf(award.type) }
+        var winnerName by remember(award) { mutableStateOf(award.teamName) }
+        var opponentName by remember(award) { mutableStateOf(award.opponentName) }
         AlertDialog(
             onDismissRequest = { editing = null },
             title = { Text("ویرایش جام") },
-            text = { Column {
+            text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(winnerName, { winnerName = it }, label = { Text("تیم دریافت‌کننده جام") }, singleLine = true)
+                OutlinedTextField(opponentName, { opponentName = it }, label = { Text("تیم مقابل") }, singleLine = true)
                 trophyTypes.forEach { (type, title) ->
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         RadioButton(selected == type, onClick = { selected = type })
@@ -67,7 +71,7 @@ fun TrophiesScreen(repository: TrophyRepository) {
                 }
             } },
             confirmButton = {
-                Button(onClick = { scope.launch { repository.edit(award.copy(type = selected)); editing = null } }) { Text("ذخیره") }
+                Button(onClick = { scope.launch { repository.edit(award.copy(type = selected, teamName = winnerName.trim(), opponentName = opponentName.trim())); editing = null } }) { Text("ذخیره") }
             },
             dismissButton = { TextButton(onClick = { editing = null }) { Text("انصراف") } }
         )
