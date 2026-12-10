@@ -7,7 +7,7 @@ plugins {
 
 val productConfig = Properties().apply {
     val configFile = rootProject.file("product/app-config/product.properties")
-    if (configFile.isFile) configFile.inputStream().use { load(it) }
+    if (configFile.isFile) configFile.reader(Charsets.UTF_8).use { load(it) }
 }
 val productName = productConfig.getProperty("product.name", "حکم‌دونی")
 val productApplicationId = productConfig.getProperty("product.applicationId", "ir.hokmdooni.app")
