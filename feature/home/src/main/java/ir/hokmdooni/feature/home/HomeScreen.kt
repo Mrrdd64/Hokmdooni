@@ -256,9 +256,9 @@ private fun CandyFeatureTile(
 }
 
 @Composable
-private fun CandyIconBubble(icon: String, colors: List<Color>, size: Int, tint: Color = Color.White) {
+private fun CandyIconBubble(icon: String, colors: List<Color>, bubbleSize: Int, tint: Color = Color.White) {
     Box(
-        Modifier.size(size.dp).shadow(5.dp, CircleShape).clip(CircleShape)
+        Modifier.size(bubbleSize.dp).shadow(5.dp, CircleShape).clip(CircleShape)
             .background(Brush.verticalGradient(colors))
             .border(1.5.dp, Color.White.copy(alpha = .9f), CircleShape),
         contentAlignment = Alignment.Center
@@ -266,7 +266,7 @@ private fun CandyIconBubble(icon: String, colors: List<Color>, size: Int, tint: 
         Canvas(Modifier.fillMaxSize()) {
             drawCircle(Color.White.copy(alpha = .25f), size.minDimension * .34f, Offset(size.width * .30f, size.height * .23f))
         }
-        HomeIcon(icon, tint, Modifier.size((size * .53f).dp))
+        HomeIcon(icon, tint, Modifier.size((bubbleSize * .53f).dp))
     }
 }
 
