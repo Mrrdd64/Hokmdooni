@@ -9,7 +9,12 @@ import androidx.room.PrimaryKey
 data class TeamEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val kotWins: Int = 0,
+    val hakimKotWins: Int = 0,
+    val carrotWins: Int = 0,
+    val handsWon: Int = 0,
+    val gamesWon: Int = 0
 )
 
 @Entity(
