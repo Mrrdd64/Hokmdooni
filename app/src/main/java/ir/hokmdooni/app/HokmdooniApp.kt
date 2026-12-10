@@ -42,7 +42,7 @@ import java.util.UUID
 
 private enum class Tab(val title: String, val icon: String) {
     HOME("خانه", "🏠"), GAME("بازی", "🃏"), PLAYERS("بازیکنان", "👥"),
-    TEAMS("تیم‌ها", "🤝"), FINANCE("حساب‌وکتاب", "🪙"), TROPHIES("جام‌ها", "🏆"), UPDATE("بروزرسانی", "⬆️")
+    TEAMS("تیم‌ها", "🤝"), FINANCE("حساب‌وکتاب", "🪙"), TROPHIES("جام‌ها", "🏆"), UPDATE("بروزرسانی", "⬆️"), MORE("بیشتر", "☰")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,7 +67,7 @@ fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamReposit
             },
             bottomBar = {
                 NavigationBar {
-                    Tab.entries.forEach { tab ->
+                    listOf(Tab.HOME, Tab.GAME, Tab.PLAYERS, Tab.MORE).forEach { tab ->
                         NavigationBarItem(selected = selectedTab == tab, onClick = { selectedTab = tab },
                             icon = { Text(tab.icon) }, label = { Text(tab.title) })
                     }
@@ -124,7 +124,7 @@ fun HokmdooniApp(playerRepository: PlayerRepository, teamRepository: TeamReposit
                     Tab.TEAMS -> TeamsScreen(teamRepository, playerRepository)
                     Tab.FINANCE -> FinanceScreen(financeRepository)
                     Tab.TROPHIES -> TrophiesScreen(trophyRepository)
-                    Tab.UPDATE -> ReleaseUpdaterCard()
+                    Tab.UPDATE -> ReleaseUpdaterCard()\n                    Tab.MORE -> MoreScreen(\n                        onTeams = { selectedTab = Tab.TEAMS },\n                        onFinance = { selectedTab = Tab.FINANCE },\n                        onTrophies = { selectedTab = Tab.TROPHIES },\n                        onUpdate = { selectedTab = Tab.UPDATE }\n                    )
                 }
             }
         }
