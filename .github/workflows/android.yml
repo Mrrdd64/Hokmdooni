@@ -29,6 +29,27 @@ jobs:
           java-version: "17"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+      - name: Fetch licensed Candy UI artwork
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="app/src/main/assets/candy_ui"
+          mkdir -p "$ROOT/panels" "$ROOT/navigation" "$ROOT/modals"
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 \\
+            https://cdn.colorosse.com/downloads/candy-panel-ui-kit/candy-panel-ui-kit.zip \\
+            --output /tmp/candy-panels.zip
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 \\
+            https://cdn.colorosse.com/downloads/candy-navigation-kit/candy-navigation-kit.zip \\
+            --output /tmp/candy-navigation.zip
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 \\
+            https://cdn.colorosse.com/downloads/candy-modals/candy-modals.zip \\
+            --output /tmp/candy-modals.zip
+          unzip -oq /tmp/candy-panels.zip -d "$ROOT/panels"
+          unzip -oq /tmp/candy-navigation.zip -d "$ROOT/navigation"
+          unzip -oq /tmp/candy-modals.zip -d "$ROOT/modals"
+          echo "Candy UI artwork fetched; archive contents:"
+          find "$ROOT" -type f | sort
+          test -n "$(find "$ROOT" -type f \\( -iname '*.png' -o -iname '*.svg' \\) -print -quit)"
       - name: Run game engine tests
         run: ./gradlew :core:game:test
       - name: Build debug APK
