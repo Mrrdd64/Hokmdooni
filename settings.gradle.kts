@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "Hokmdooni"
-include(":app", ":core:designsystem", ":core:game", ":core:data", ":feature:home", ":feature:players", ":feature:teams", ":feature:finance", ":feature:trophies")
+include(":app", ":core:game", ":core:data")

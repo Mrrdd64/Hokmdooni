@@ -2,7 +2,7 @@ name: Hokmdooni Android CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "redesign/**" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
@@ -29,6 +29,41 @@ jobs:
           java-version: "17"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+      - name: Fetch licensed Candy UI artwork
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="app/src/main/assets/candy_ui"
+          mkdir -p "$ROOT/panels" "$ROOT/navigation" "$ROOT/modals" "$ROOT/icons" "$ROOT/progression"
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 https://cdn.colorosse.com/downloads/candy-panel-ui-kit/candy-panel-ui-kit.zip --output /tmp/candy-panels.zip
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 https://cdn.colorosse.com/downloads/candy-navigation-kit/candy-navigation-kit.zip --output /tmp/candy-navigation.zip
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 https://cdn.colorosse.com/downloads/candy-modals/candy-modals.zip --output /tmp/candy-modals.zip
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 https://cdn.colorosse.com/downloads/candy-menu-icons-32/candy-menu-icons-32.zip --output /tmp/candy-icons.zip
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 https://cdn.colorosse.com/downloads/candy-progression-kit/candy-progression-kit.zip --output /tmp/candy-progression.zip
+          unzip -oq /tmp/candy-panels.zip -d "$ROOT/panels"
+          unzip -oq /tmp/candy-navigation.zip -d "$ROOT/navigation"
+          unzip -oq /tmp/candy-modals.zip -d "$ROOT/modals"
+          unzip -oq /tmp/candy-icons.zip -d "$ROOT/icons"
+          unzip -oq /tmp/candy-progression.zip -d "$ROOT/progression"
+          echo "Candy UI artwork fetched; archive contents:"
+          find "$ROOT" -type f | sort
+          required_assets=(
+            "panels/candy-panel-ui-kit/png/panel-window@2x.png"
+            "panels/candy-panel-ui-kit/png/button-default@2x.png"
+            "navigation/candy-navigation-kit/png/tab-active@2x.png"
+            "navigation/candy-navigation-kit/png/tab-inactive@2x.png"
+            "modals/candy-modals/png/modal-info@2x.png"
+            "icons/candy-menu-icons-32/png/icon-home@2x.png"
+            "icons/candy-menu-icons-32/png/icon-star@2x.png"
+            "icons/candy-menu-icons-32/png/icon-user@2x.png"
+            "icons/candy-menu-icons-32/png/icon-shield@2x.png"
+            "icons/candy-menu-icons-32/png/icon-coin@2x.png"
+            "icons/candy-menu-icons-32/png/icon-trophy@2x.png"
+            "icons/candy-menu-icons-32/png/icon-refresh@2x.png"
+          )
+          for asset in "${required_assets[@]}"; do
+            test -s "$ROOT/$asset" || { echo "Missing required Candy UI asset: $asset" >&2; exit 1; }
+          done
       - name: Run game engine tests
         run: ./gradlew :core:game:test
       - name: Build debug APK
