@@ -9,7 +9,7 @@ import android.view.ViewGroup
 import android.widget.*
 import android.text.Editable
 import android.text.TextWatcher
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import ir.hokmdooni.app.databinding.ActivityMainBinding
 import ir.hokmdooni.core.data.*
@@ -20,7 +20,7 @@ import java.text.NumberFormat
 import java.util.Locale
 import java.util.UUID
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var playersRepo: PlayerRepository
     private lateinit var teamsRepo: TeamRepository
