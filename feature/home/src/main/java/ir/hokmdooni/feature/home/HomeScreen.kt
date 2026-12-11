@@ -23,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.border
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -141,8 +142,7 @@ fun HomeScreen(
                         Text("✦  رقابت چهارنفره", Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             color = Color.White, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelMedium)
                     }
-                    Text("وقتشه
-قهرمان بشی!", color = Color.White, fontWeight = FontWeight.Black,
+                    Text("وقتشه\nقهرمان بشی!", color = Color.White, fontWeight = FontWeight.Black,
                         style = MaterialTheme.typography.headlineLarge, lineHeight = MaterialTheme.typography.headlineLarge.lineHeight)
                     Text("چهار بازیکن، دو تیم، یک افتخار", color = Color(0xFFF4E8FF), style = MaterialTheme.typography.bodySmall)
                     CandyActionButton("شروع بازی", "arrow", listOf(Color(0xFFFFE36D), Color(0xFFFFA52E)), Ink, onStartGame)
