@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var teamsRepo: TeamRepository
     private lateinit var financeRepo: FinanceRepository
     private lateinit var trophyRepo: TrophyRepository
+    private lateinit var releaseUpdater: NativeReleaseUpdater
     private var players: List<PlayerEntity> = emptyList()
     private var teams: List<TeamListItem> = emptyList()
     private var balances: List<TeamBalance> = emptyList()
@@ -54,6 +55,7 @@ class MainActivity : ComponentActivity() {
         teamsRepo = TeamRepository(db)
         financeRepo = FinanceRepository(db)
         trophyRepo = TrophyRepository(db)
+        releaseUpdater = NativeReleaseUpdater(this)
         buildNavigation()
         observeData()
         render()
@@ -354,11 +356,17 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun updateScreen(root: LinearLayout) {
-        panel(root, "به‌روزرسانی حکم‌دونی", "برای دریافت نسخه‌های منتشرشده، صفحه رسمی انتشارها را باز کن.")
-        action(root, "بررسی نسخه‌های جدید ↗", 0xFF8F56D8.toInt()) {
-            startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/Mrrdd64/Hokmdooni/releases/latest")))
-        }
-        panel(root, "امنیت نصب", "نسخه‌های رسمی را فقط از مخزن حکم‌دونی دریافت کن.")
+        releaseUpdater.render(root)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::releaseUpdater.isInitialized) releaseUpdater.onStart()
+    }
+
+    override fun onStop() {
+        if (::releaseUpdater.isInitialized) releaseUpdater.onStop()
+        super.onStop()
     }
 
     private fun panel(root: LinearLayout, title: String, subtitle: String) {
