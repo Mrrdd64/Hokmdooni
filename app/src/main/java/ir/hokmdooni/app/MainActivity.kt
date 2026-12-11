@@ -240,12 +240,73 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun celebrate(name: String) {
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("🏆 قهرمان قهرمان‌ها!")
-            .setMessage("$name\n\nاین جام برای شماست؛ مبارک قهرمان! ✨🎉")
-            .setPositiveButton("ادامه بازی", null).create()
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(24), dp(28), dp(24), dp(24))
+        }
+        val trophy = ImageView(this).apply {
+            setImageDrawable(candyDrawable("icons/candy-menu-icons-32/png/icon-trophy@4x.png"))
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        content.addView(trophy, LinearLayout.LayoutParams(dp(76), dp(76)))
+        val headline = TextView(this).apply {
+            text = "قهرمان قهرمان‌ها!"
+            textSize = 22f
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(0xFF70418F.toInt())
+            setPadding(0, dp(12), 0, dp(8))
+        }
+        content.addView(headline, matchWidth())
+        val winner = TextView(this).apply {
+            text = name
+            textSize = 19f
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(0xFFE58B32.toInt())
+        }
+        content.addView(winner, matchWidth())
+        val message = TextView(this).apply {
+            text = "این جام برای شماست؛ مبارک قهرمان! ✨"
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTextColor(0xFF806A8A.toInt())
+            setPadding(0, dp(8), 0, dp(18))
+        }
+        content.addView(message, matchWidth())
+        val host = FrameLayout(this).apply {
+            background = candyDrawable("modals/candy-modals/png/modal-info@2x.png")
+            addView(content, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER
+            ))
+        }
+        val dialog = AlertDialog.Builder(this).setView(host).create()
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            CandyMotion.pop(trophy)
+            trophy.post {
+                CandyMotion.sparkleBurst(
+                    host,
+                    trophy,
+                    intArrayOf(0xFFFFC857.toInt(), 0xFFFF79B8.toInt(), 0xFF8F56D8.toInt(), 0xFF62D6B0.toInt())
+                )
+            }
+        }
         dialog.show()
-        dialog.window?.decorView?.let { CandyMotion.pop(it) }
+        val continueButton = Button(this).apply {
+            text = "ادامه بازی"
+            isAllCaps = false
+            setTextColor(0xFFFFFFFF.toInt())
+            background = candyDrawable("panels/candy-panel-ui-kit/png/button-default@2x.png")
+            setOnClickListener { dialog.dismiss() }
+        }
+        content.addView(continueButton, LinearLayout.LayoutParams(matchWidth()).apply {
+            topMargin = dp(6)
+            height = dp(48)
+        })
     }
 
     private fun playersScreen(root: LinearLayout) {
