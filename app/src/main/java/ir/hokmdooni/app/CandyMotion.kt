@@ -25,11 +25,16 @@ object CandyMotion {
     fun bindPressFeedback(view: View) {
         view.setOnTouchListener { target, event ->
             when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> target.animate().cancel().scaleX(0.94f).scaleY(0.92f)
-                    .setDuration(85L).start()
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> target.animate().cancel()
-                    .scaleX(1f).scaleY(1f).setDuration(310L)
-                    .setInterpolator(overshoot).start()
+                MotionEvent.ACTION_DOWN -> {
+                    target.animate().cancel()
+                    target.animate().scaleX(0.94f).scaleY(0.92f)
+                        .setDuration(85L).start()
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    target.animate().cancel()
+                    target.animate().scaleX(1f).scaleY(1f).setDuration(310L)
+                        .setInterpolator(overshoot).start()
+                }
             }
             false
         }
