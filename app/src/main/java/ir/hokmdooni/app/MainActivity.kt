@@ -296,7 +296,6 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
-        dialog.show()
         val continueButton = Button(this).apply {
             text = "ادامه بازی"
             isAllCaps = false
@@ -308,6 +307,7 @@ class MainActivity : ComponentActivity() {
             topMargin = dp(6)
             height = dp(48)
         })
+        dialog.show()
     }
 
     private fun playersScreen(root: LinearLayout) {
