@@ -7,7 +7,9 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
-import androidx.appcompat.app.AppCompatActivity
+import android.text.Editable
+import android.text.TextWatcher
+import android.app.Activity
 import androidx.lifecycle.lifecycleScope
 import ir.hokmdooni.app.databinding.ActivityMainBinding
 import ir.hokmdooni.core.data.*
@@ -18,7 +20,7 @@ import java.text.NumberFormat
 import java.util.Locale
 import java.util.UUID
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : Activity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var playersRepo: PlayerRepository
     private lateinit var teamsRepo: TeamRepository
@@ -163,7 +165,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(12), dp(12), dp(12), dp(12))
         }
         root.addView(amount, matchWidth())
-        amount.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) matchAmount = amount.text.toString() }
+        amount.addTextChangedListener(object : TextWatcher { override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit; override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { matchAmount = s?.toString().orEmpty() }; override fun afterTextChanged(s: Editable?) = Unit })
         if (match.winner != null) {
             val winning = if (match.winner == HokmTeam.BLUE) blue else orange
             panel(root, "🏆 قهرمان: ${winning.name}", "بازی با ${match.targetScore} امتیاز تمام شد!")

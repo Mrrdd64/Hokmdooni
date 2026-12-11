@@ -49,6 +49,7 @@ dependencies {
     implementation(project(":core:game"))
     implementation(project(":core:data"))
     implementation(libs.androidx.core)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     implementation(libs.kotlinx.coroutines.android)
