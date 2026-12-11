@@ -109,7 +109,7 @@ private class ParticleBurstView(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val eased = 1f - (1f - progress) * (1f - progress)
-        for (i in 0 until  thirty) {
+        for (i in 0 until 30) {
             val angle = i * 2.3999632f
             val distance = (24f + (i % 5) * 9f) * eased
             val x = centerX + cos(angle) * distance
@@ -133,10 +133,5 @@ private class ParticleBurstView(
     override fun onDetachedFromWindow() {
         animator.cancel()
         super.onDetachedFromWindow()
-    }
-
-    private companion object {
-        const val thirty =  thirtyParticles
-        const val thirtyParticles = 30
     }
 }
