@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -20,6 +21,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -291,8 +295,12 @@ private fun GameScreen(
                             Text("نوع برد این دست", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                 HokmHandType.entries.forEach { type ->
-                                    FilterChip(selected = selectedHandType == type, onClick = { selectedHandType = type },
-                                        label = { Text(type.title + " · " + type.points) }, modifier = Modifier.weight(1f))
+                                    HandTypeOption(
+                                        type = type,
+                                        selected = selectedHandType == type,
+                                        modifier = Modifier.weight(1f),
+                                        onClick = { selectedHandType = type }
+                                    )
                                 }
                             }
                             OutlinedTextField(
@@ -304,21 +312,23 @@ private fun GameScreen(
                                 singleLine = true, enabled = state.handsPlayed == 0
                             )
                             Text("کدام تیم این دست را برد؟", fontWeight = FontWeight.Bold)
-                            Button(
-                                onClick = { onHandWon(HokmTeam.BLUE, selectedHandType, blueTeam!!.id, blueTeam.name, orangeTeam!!.id, orangeTeam.name) },
-                                modifier = Modifier.fillMaxWidth().height(54.dp), enabled = validTeams && validAmount,
-                                colors = ButtonDefaults.buttonColors(containerColor = HokmPalette.BlueDeep),
-                                shape = RoundedCornerShape(17.dp)
+                            TeamWinButton(
+                                teamName = blueTeam.name,
+                                points = selectedHandType.points,
+                                accent = HokmPalette.Blue,
+                                container = HokmPalette.BlueDeep,
+                                enabled = validTeams && validAmount
                             ) {
-                                Text("🔵  " + blueTeam?.name + "  ·  " + selectedHandType.points + " امتیاز", fontWeight = FontWeight.Bold)
+                                onHandWon(HokmTeam.BLUE, selectedHandType, blueTeam.id, blueTeam.name, orangeTeam.id, orangeTeam.name)
                             }
-                            Button(
-                                onClick = { onHandWon(HokmTeam.ORANGE, selectedHandType, blueTeam!!.id, blueTeam.name, orangeTeam!!.id, orangeTeam.name) },
-                                modifier = Modifier.fillMaxWidth().height(54.dp), enabled = validTeams && validAmount,
-                                colors = ButtonDefaults.buttonColors(containerColor = HokmPalette.OrangeDeep),
-                                shape = RoundedCornerShape(17.dp)
+                            TeamWinButton(
+                                teamName = orangeTeam.name,
+                                points = selectedHandType.points,
+                                accent = HokmPalette.Orange,
+                                container = HokmPalette.OrangeDeep,
+                                enabled = validTeams && validAmount
                             ) {
-                                Text("🟠  " + orangeTeam?.name + "  ·  " + selectedHandType.points + " امتیاز", fontWeight = FontWeight.Bold)
+                                onHandWon(HokmTeam.ORANGE, selectedHandType, blueTeam.id, blueTeam.name, orangeTeam.id, orangeTeam.name)
                             }
                             Text("تک = ۱  ·  کُت = ۲  ·  حاکم‌کُتی = ۳ امتیاز",
                                 color = HokmPalette.Muted, style = MaterialTheme.typography.bodySmall)
@@ -456,6 +466,102 @@ private fun MoreTile(title: String, subtitle: String, icon: HokmIcon, accent: Co
                 Text(title, fontWeight = FontWeight.Black)
                 Text(subtitle, style = MaterialTheme.typography.labelSmall, color = HokmPalette.Muted)
             }
+        }
+    }
+}
+
+
+@Composable
+private fun HandTypeOption(
+    type: HokmHandType,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val accent = when (type) {
+        HokmHandType.SINGLE -> HokmPalette.Gold
+        HokmHandType.KOT -> HokmPalette.Orange
+        HokmHandType.HAKEM_KOT -> HokmPalette.Purple
+    }
+    val scale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (selected) 1.025f else 1f,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 520f),
+        label = "hand-type-scale"
+    )
+    Box(
+        modifier = modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(RoundedCornerShape(14.dp))
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        accent.copy(alpha = if (selected) 0.34f else 0.13f),
+                        HokmPalette.Panel
+                    )
+                )
+            )
+            .border(
+                BorderStroke(if (selected) 1.6.dp else 1.dp, accent.copy(alpha = if (selected) 0.95f else 0.32f)),
+                RoundedCornerShape(14.dp)
+            )
+            .semantics { this.selected = selected }
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 11.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(type.title, fontWeight = FontWeight.Black, color = if (selected) accent else HokmPalette.Ink,
+                style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(
+                type.points.toString() + " امتیاز",
+                color = if (selected) accent.copy(alpha = 0.95f) else HokmPalette.Muted,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun TeamWinButton(
+    teamName: String,
+    points: Int,
+    accent: Color,
+    container: Color,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().height(56.dp),
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = container,
+            disabledContainerColor = container.copy(alpha = 0.38f)
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 5.dp,
+            pressedElevation = 1.dp,
+            disabledElevation = 0.dp
+        ),
+        border = BorderStroke(1.dp, accent.copy(alpha = if (enabled) 0.82f else 0.28f)),
+        shape = RoundedCornerShape(17.dp),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Box(
+                Modifier.size(10.dp).clip(CircleShape).background(accent)
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                teamName + "  ·  " + points + " امتیاز",
+                fontWeight = FontWeight.Black,
+                maxLines = 1
+            )
         }
     }
 }
