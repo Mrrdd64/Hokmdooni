@@ -151,6 +151,7 @@ class MainActivity : ComponentActivity() {
         action(root, "حساب‌وکتاب", 0xFF42C9A6.toInt()) { tab = Tab.FINANCE; buildNavigation(); render() }
         action(root, "تالار افتخارات", 0xFFFF8B57.toInt()) { tab = Tab.TROPHIES; buildNavigation(); render() }
         panel(root, "آمار سریع", "${players.size} بازیکن  ·  ${teams.size} تیم  ·  ${awards.size} افتخار ثبت‌شده")
+        panel(root, "اعتبار گرافیک", "Candy UI assets by Oğuzhan Girgin · CC BY 4.0 · colorosse.com")
     }
 
     private fun gameScreen(root: LinearLayout) {
