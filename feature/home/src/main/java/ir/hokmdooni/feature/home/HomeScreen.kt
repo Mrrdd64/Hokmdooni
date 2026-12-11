@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -23,11 +24,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-
-private val Gold = Color(0xFFFFC857)
-private val Blue = Color(0xFFD34BFF)
-private val Coral = Color(0xFFFF8B24)
-private val Mint = Color(0xFFFFA82E)
+import ir.hokmdooni.designsystem.HokmIcon
+import ir.hokmdooni.designsystem.HokmIconImage
+import ir.hokmdooni.designsystem.HokmPalette
 
 @Composable
 fun HomeScreen(
@@ -58,39 +57,39 @@ fun HomeScreen(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
                     Modifier.size(54.dp).clip(RoundedCornerShape(18.dp))
-                        .background(Brush.linearGradient(listOf(Gold, Color(0xFFE99B37)))),
+                        .background(Brush.linearGradient(listOf(HokmPalette.Gold, HokmPalette.Orange))),
                     contentAlignment = Alignment.Center
-                ) { Text("♛", color = Color(0xFF3A2810), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black) }
+                ) { HokmIconImage(HokmIcon.Crown, 34.dp) }
                 Column {
                     Text("سلام قهرمان! 👋", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
-                    Text("میز حکم آماده‌ی رقابت توست", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("میز حکم آماده‌ی رقابت توست", color = HokmPalette.Muted)
                 }
             }
         }
         item {
             Box(
                 Modifier.fillMaxWidth().height(238.dp).clip(RoundedCornerShape(30.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF4A126A), Color(0xFF2A0A48), Color(0xFF18052F))))
+                    .background(Brush.linearGradient(listOf(HokmPalette.PurpleDeep, Color(0xFF2A0A48), HokmPalette.Night)))
             ) {
                 Box(Modifier.align(Alignment.TopEnd).offset(x = 22.dp, y = (-25).dp).size(170.dp)
                     .clip(CircleShape).background(Color(0x18FFFFFF)))
                 Box(Modifier.align(Alignment.BottomEnd).offset(x = 18.dp, y = 28.dp).size(120.dp)
-                    .clip(CircleShape).background(Color(0x16FFC857)))
+                    .clip(CircleShape).background(Color(0x16FFC94A)))
                 Column(
                     Modifier.align(Alignment.CenterStart).fillMaxWidth(0.69f).padding(start = 20.dp, top = 18.dp, bottom = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    Surface(color = Color(0x33FFC857), shape = CircleShape) {
+                    Surface(color = Color(0x33FFC94A), shape = CircleShape) {
                         Text("♠  بازی چهارنفره", Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            color = Gold, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            color = HokmPalette.Gold, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
-                    Text("وقتشه\\nقهرمان بشی!", color = Color.White,
+                    Text("وقتشه\nقهرمان بشی!", color = Color.White,
                         style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
                     Text("دو تیم، چهار بازیکن، یک جام طلایی", color = Color(0xFFD6E2F2),
                         style = MaterialTheme.typography.bodySmall)
                     Button(
                         onClick = onStartGame,
-                        colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color(0xFF34230A)),
+                        colors = ButtonDefaults.buttonColors(containerColor = HokmPalette.Gold, contentColor = Color(0xFF34230A)),
                         shape = RoundedCornerShape(16.dp),
                         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 11.dp)
                     ) { Text("شروع بازی  ←", fontWeight = FontWeight.Black) }
@@ -102,14 +101,14 @@ fun HomeScreen(
                     },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("👑", style = MaterialTheme.typography.displayLarge)
+                    HokmIconImage(HokmIcon.Crown, 56.dp)
                     Row(horizontalArrangement = Arrangement.spacedBy((-24).dp)) {
-                        PlayingCard("♠", Blue, Modifier.padding(top = 18.dp))
-                        PlayingCard("♥", Coral, Modifier.padding(bottom = 8.dp))
+                        PlayingCardIcon(HokmIcon.Card, Modifier.padding(top = 18.dp))
+                        PlayingCardIcon(HokmIcon.Game, Modifier.padding(bottom = 8.dp))
                     }
                     Surface(color = Color(0xFF542071), shape = CircleShape) {
                         Text("LV. 01", Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            color = Gold, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelSmall)
+                            color = HokmPalette.Gold, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
@@ -119,37 +118,37 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth()) {
                 Column {
                     Text("باشگاه حکم‌دونی", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-                    Text("همه‌چیز برای یک رقابت دوستانه", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Text("همه‌چیز برای یک رقابت دوستانه", color = HokmPalette.Muted,
                         style = MaterialTheme.typography.bodySmall)
                 }
-                Text("✦ ✦ ✦", color = Gold, fontWeight = FontWeight.Black)
+                Text("✦ ✦ ✦", color = HokmPalette.Gold, fontWeight = FontWeight.Black)
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureTile("بازیکنان", "پروفایل و همراهان", "🧑‍🤝‍🧑", Blue, Modifier.weight(1f), onOpenPlayers)
-                FeatureTile("تیم‌ها", "زوج‌های قهرمانی", "🛡️", Mint, Modifier.weight(1f), onOpenTeams)
+                FeatureTile("بازیکنان", "پروفایل و همراهان", HokmIcon.Players, HokmPalette.Blue, Modifier.weight(1f), onOpenPlayers)
+                FeatureTile("تیم‌ها", "زوج‌های قهرمانی", HokmIcon.Teams, HokmPalette.Orange, Modifier.weight(1f), onOpenTeams)
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureTile("حساب‌وکتاب", "صندوق و تسویه", "🪙", Gold, Modifier.weight(1f), onOpenFinance)
-                FeatureTile("تالار افتخارات", "جام‌ها و رکوردها", "🏆", Coral, Modifier.weight(1f), onOpenTournament)
+                FeatureTile("حساب‌وکتاب", "صندوق و تسویه", HokmIcon.Coin, HokmPalette.Gold, Modifier.weight(1f), onOpenFinance)
+                FeatureTile("تالار افتخارات", "جام‌ها و رکوردها", HokmIcon.Trophy, HokmPalette.Purple, Modifier.weight(1f), onOpenTournament)
             }
         }
         item {
             Surface(
-                color = Color(0xFF2A1048),
+                color = HokmPalette.Panel,
                 shape = RoundedCornerShape(22.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF70438C))
+                border = BorderStroke(1.dp, Color(0xFF70438C))
             ) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("🎖️", style = MaterialTheme.typography.headlineLarge)
+                    HokmIconImage(HokmIcon.Trophy, 38.dp)
                     Column {
                         Text("هر دست، یک خاطره؛ هر برد، یک افتخار", fontWeight = FontWeight.Bold)
                         Text("بازی‌ها، تیم‌ها و حساب‌ها روی همین دستگاه نگهداری می‌شوند.",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            style = MaterialTheme.typography.bodySmall, color = HokmPalette.Muted)
                     }
                 }
             }
@@ -158,39 +157,37 @@ fun HomeScreen(
 }
 
 @Composable
-private fun PlayingCard(symbol: String, color: Color, modifier: Modifier = Modifier) {
+private fun PlayingCardIcon(icon: HokmIcon, modifier: Modifier = Modifier) {
     Surface(
         modifier.size(width = 66.dp, height = 94.dp),
         shape = RoundedCornerShape(15.dp),
-        color = Color(0xFFFFFBF2),
+        color = HokmPalette.CardWhite,
         shadowElevation = 12.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFD98A))
+        border = BorderStroke(1.dp, HokmPalette.GoldSoft)
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(symbol, color = color, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Black)
-        }
+        Box(contentAlignment = Alignment.Center) { HokmIconImage(icon, 46.dp) }
     }
 }
 
 @Composable
 private fun FeatureTile(
-    title: String, subtitle: String, emoji: String, accent: Color,
+    title: String, subtitle: String, icon: HokmIcon, accent: Color,
     modifier: Modifier = Modifier, onClick: () -> Unit
 ) {
     Card(
         modifier = modifier.clickable(onClick = onClick),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2942)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
+        colors = CardDefaults.cardColors(containerColor = HokmPalette.Panel),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(
                 Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(accent.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
-            ) { Text(emoji, style = MaterialTheme.typography.titleLarge) }
+            ) { HokmIconImage(icon, 34.dp) }
             Text(title, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
-            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text(subtitle, color = HokmPalette.Muted, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

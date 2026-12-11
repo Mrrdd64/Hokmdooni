@@ -17,6 +17,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ir.hokmdooni.core.data.PlayerEntity
 import ir.hokmdooni.core.data.PlayerRepository
+import ir.hokmdooni.designsystem.HokmIcon
+import ir.hokmdooni.designsystem.HokmIconImage
+import ir.hokmdooni.designsystem.HokmPalette
 import kotlinx.coroutines.launch
 
 @Composable
@@ -30,38 +33,38 @@ fun PlayersScreen(repository: PlayerRepository) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 Box(Modifier.size(54.dp).background(Brush.linearGradient(listOf(Color(0xFF76C4FF), Color(0xFF3477C5))), RoundedCornerShape(17.dp)),
-                    contentAlignment = Alignment.Center) { Text("🧑‍🤝‍🧑", style = MaterialTheme.typography.headlineMedium) }
+                    contentAlignment = Alignment.Center) { HokmIconImage(HokmIcon.Players, 36.dp) }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("باشگاه بازیکنان", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
                     Text("${players.size} بازیکن ثبت‌شده", style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        color = HokmPalette.Muted)
                 }
             }
             Button(onClick = { showAddDialog = true }, shape = RoundedCornerShape(15.dp)) { Text("افزودن +") }
         }
 
-        Surface(color = Color(0xFF1B2942), shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(1.dp, Color(0xFF354A67))) {
+        Surface(color = HokmPalette.Panel, shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, HokmPalette.Outline.copy(alpha = 0.5f))) {
             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("⭐", style = MaterialTheme.typography.headlineMedium)
+                HokmIconImage(HokmIcon.Teams, 32.dp)
                 Column {
                     Text("ترکیب تیم‌های قهرمانی", fontWeight = FontWeight.Bold)
                     Text("بازیکنان را ثبت کن تا بتوانی زوج‌های دونفره بسازی.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        color = HokmPalette.Muted, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
 
         if (players.isEmpty()) {
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF263753))) {
+                colors = CardDefaults.cardColors(containerColor = HokmPalette.PanelRaised)) {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("🎭", style = MaterialTheme.typography.displayMedium)
+                    HokmIconImage(HokmIcon.Players, 64.dp)
                     Text("جای قهرمان‌ها خالیه!", fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleLarge)
                     Text("اسم دوستانت را اضافه کن تا برای ساخت تیم و ثبت بازی آماده باشند.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        color = HokmPalette.Muted)
                     Button(onClick = { showAddDialog = true }) { Text("ثبت اولین بازیکن") }
                 }
             }
@@ -96,17 +99,20 @@ fun PlayersScreen(repository: PlayerRepository) {
 @Composable
 private fun PlayerRow(player: PlayerEntity, onDelete: () -> Unit) {
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2942)),
-        border = BorderStroke(1.dp, Color(0xFF354A67)),
+        colors = CardDefaults.cardColors(containerColor = HokmPalette.Panel),
+        border = BorderStroke(1.dp, HokmPalette.Outline.copy(alpha = 0.4f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(48.dp).background(Brush.linearGradient(listOf(Color(0xFF4D83B5), Color(0xFF294766))), CircleShape),
-                contentAlignment = Alignment.Center) { Text("👤", style = MaterialTheme.typography.titleLarge) }
+            Box(Modifier.size(48.dp).background(Brush.linearGradient(listOf(HokmPalette.Blue, HokmPalette.BlueDeep)), CircleShape),
+                contentAlignment = Alignment.Center) {
+                Text(player.name.trim().take(1), color = Color.White, fontWeight = FontWeight.Black,
+                    style = MaterialTheme.typography.titleMedium)
+            }
             Column(Modifier.weight(1f)) {
                 Text(player.name, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
                 Text("عضو باشگاه حکم‌دونی", style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = HokmPalette.Muted)
             }
             TextButton(onClick = onDelete) { Text("حذف", color = MaterialTheme.colorScheme.error) }
         }

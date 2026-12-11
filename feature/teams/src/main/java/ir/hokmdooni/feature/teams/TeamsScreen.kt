@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,6 +19,9 @@ import ir.hokmdooni.core.data.PlayerEntity
 import ir.hokmdooni.core.data.PlayerRepository
 import ir.hokmdooni.core.data.TeamListItem
 import ir.hokmdooni.core.data.TeamRepository
+import ir.hokmdooni.designsystem.HokmIcon
+import ir.hokmdooni.designsystem.HokmIconImage
+import ir.hokmdooni.designsystem.HokmPalette
 import kotlinx.coroutines.launch
 
 @Composable
@@ -57,16 +59,16 @@ fun TeamsScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column {
                     Text("تیم‌های قهرمانی", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
-                    Text("${teams.size} تیم · آمار و افتخارات", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${teams.size} تیم · آمار و افتخارات", color = HokmPalette.Muted)
                 }
                 Button(onClick = { error = null; showCreate = true }, enabled = players.size >= 2,
                     shape = RoundedCornerShape(15.dp)) { Text("ساخت تیم +") }
             }
             if (teams.isEmpty()) {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(24.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = HokmPalette.Panel), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("🏆", style = MaterialTheme.typography.displayLarge)
+                        HokmIconImage(HokmIcon.Trophy, 64.dp)
                         Text("اولین تیم را بساز", fontWeight = FontWeight.Black)
                         Text("دو بازیکن انتخاب کن و تیم قهرمانی‌ات را بساز.")
                         Button(onClick = { showCreate = true }, enabled = players.size >= 2) { Text("ساخت تیم") }
@@ -96,53 +98,53 @@ fun TeamStatsCard(team: TeamListItem, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(25.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, Color(0xFFFFC857).copy(alpha = 0.6f)),
+        colors = CardDefaults.cardColors(containerColor = HokmPalette.Panel),
+        border = BorderStroke(1.dp, HokmPalette.Gold.copy(alpha = 0.6f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(48.dp).background(Brush.linearGradient(listOf(Color(0xFFFFD86B), Color(0xFFE97828))), RoundedCornerShape(16.dp)),
-                    contentAlignment = Alignment.Center) { Text("🛡️", style = MaterialTheme.typography.headlineSmall) }
+                Box(Modifier.size(48.dp).background(Brush.linearGradient(listOf(HokmPalette.Purple, HokmPalette.PurpleDeep)), RoundedCornerShape(16.dp)),
+                    contentAlignment = Alignment.Center) { HokmIconImage(HokmIcon.Teams, 34.dp) }
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
                     Text(team.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-                    Text(team.memberNames, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(team.memberNames, style = MaterialTheme.typography.bodySmall, color = HokmPalette.Muted)
                 }
                 Text("جزئیات ←", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                TrophyMini("🏆", "کُت", team.kotWins, Modifier.weight(1f))
-                TrophyMini("👑", "حاکم‌کُت", team.hakimKotWins, Modifier.weight(1f))
-                TrophyMini("🥕", "هویج", team.carrotWins, Modifier.weight(1f))
+                TrophyMini(HokmIcon.Trophy, "کُت", team.kotWins, Modifier.weight(1f))
+                TrophyMini(HokmIcon.Hakem, "حاکم‌کُت", team.hakimKotWins, Modifier.weight(1f))
+                TrophyMini(HokmIcon.Carrot, "هویج", team.carrotWins, Modifier.weight(1f))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatPill("🃏", "دست برده", team.handsWon, Modifier.weight(1f))
-                StatPill("🥇", "بازی برده", team.gamesWon, Modifier.weight(1f))
+                StatPill(HokmIcon.Card, "دست برده", team.handsWon, Modifier.weight(1f))
+                StatPill(HokmIcon.Trophy, "بازی برده", team.gamesWon, Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun TrophyMini(icon: String, title: String, count: Int, modifier: Modifier) {
-    Column(modifier.background(Color(0xFF33204F), RoundedCornerShape(15.dp)).padding(vertical = 9.dp, horizontal = 3.dp),
+private fun TrophyMini(icon: HokmIcon, title: String, count: Int, modifier: Modifier) {
+    Column(modifier.background(HokmPalette.PanelRaised, RoundedCornerShape(15.dp)).padding(vertical = 9.dp, horizontal = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(icon, style = MaterialTheme.typography.titleLarge)
-        Text(count.toString(), color = Color(0xFFFFD36B), fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
-        Text(title, style = MaterialTheme.typography.labelSmall, maxLines = 1, color = Color(0xFFE7D8FF))
+        HokmIconImage(icon, 28.dp)
+        Text(count.toString(), color = HokmPalette.Gold, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
+        Text(title, style = MaterialTheme.typography.labelSmall, maxLines = 1, color = HokmPalette.Muted)
     }
 }
 
 @Composable
-private fun StatPill(icon: String, title: String, count: Int, modifier: Modifier) {
-    Row(modifier.background(Color(0xFF45235C), RoundedCornerShape(14.dp)).padding(10.dp),
+private fun StatPill(icon: HokmIcon, title: String, count: Int, modifier: Modifier) {
+    Row(modifier.background(HokmPalette.PanelRaised, RoundedCornerShape(14.dp)).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-        Text(icon)
+        HokmIconImage(icon, 26.dp)
         Spacer(Modifier.width(6.dp))
         Column {
-            Text(count.toString(), color = Color(0xFFFFD36B), fontWeight = FontWeight.Black)
-            Text(title, color = Color(0xFFE7D8FF), style = MaterialTheme.typography.labelSmall)
+            Text(count.toString(), color = HokmPalette.Gold, fontWeight = FontWeight.Black)
+            Text(title, color = HokmPalette.Muted, style = MaterialTheme.typography.labelSmall)
         }
     }
 }
@@ -160,18 +162,18 @@ private fun TeamDetails(team: TeamListItem, onBack: () -> Unit,
         TextButton(onClick = onBack) { Text("→ بازگشت به تیم‌ها") }
         Text("پرونده تیم", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
         TeamStatsCard(team, onClick = {})
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = HokmPalette.Panel)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("ویرایش نام و آمار", fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleLarge)
                 OutlinedTextField(name, { name = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام تیم") }, singleLine = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatInput("🏆 کُت", kot, { kot = it }, Modifier.weight(1f))
-                    StatInput("👑 حاکم‌کُت", hakim, { hakim = it }, Modifier.weight(1f))
-                    StatInput("🥕 هویج", carrot, { carrot = it }, Modifier.weight(1f))
+                    StatInput("کُت", kot, { kot = it }, Modifier.weight(1f))
+                    StatInput("حاکم‌کُت", hakim, { hakim = it }, Modifier.weight(1f))
+                    StatInput("هویج", carrot, { carrot = it }, Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatInput("🃏 دست برده", hands, { hands = it }, Modifier.weight(1f))
-                    StatInput("🥇 بازی برده", games, { games = it }, Modifier.weight(1f))
+                    StatInput("دست برده", hands, { hands = it }, Modifier.weight(1f))
+                    StatInput("بازی برده", games, { games = it }, Modifier.weight(1f))
                 }
                 if (error != null) Text(error, color = MaterialTheme.colorScheme.error)
                 Button(onClick = {
