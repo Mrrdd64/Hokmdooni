@@ -3,6 +3,9 @@ package ir.hokmdooni.app
 import android.app.AlertDialog
 import android.os.Bundle
 import android.graphics.Typeface
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
@@ -73,17 +76,38 @@ class MainActivity : ComponentActivity() {
     private fun buildNavigation() {
         binding.navigationBar.removeAllViews()
         Tab.entries.forEach { item ->
-            val button = Button(this).apply {
-                text = "${item.icon}  ${item.title}"
-                textSize = 11f
-                isAllCaps = false
-                setTextColor(if (item == tab) 0xFFFFFFFF.toInt() else 0xFF68447D.toInt())
-                setBackgroundColor(if (item == tab) 0xFF8F56D8.toInt() else 0x00FFFFFF)
-                setPadding(dp(9), dp(7), dp(9), dp(7))
+            val button = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(10), dp(5), dp(10), dp(5))
+                background = candyDrawable(
+                    "navigation/candy-navigation-kit/png/${if (item == tab) "tab-active" else "tab-inactive"}@2x.png"
+                )
+                val iconName = when (item) {
+                    Tab.HOME -> "home"
+                    Tab.GAME -> "star"
+                    Tab.PLAYERS -> "user"
+                    Tab.TEAMS -> "shield"
+                    Tab.FINANCE -> "coin"
+                    Tab.TROPHIES -> "trophy"
+                    Tab.UPDATE -> "refresh"
+                }
+                val icon = ImageView(this@MainActivity).apply {
+                    setImageDrawable(candyDrawable("icons/candy-menu-icons-32/png/icon-$iconName@2x.png"))
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                }
+                addView(icon, LinearLayout.LayoutParams(dp(23), dp(23)))
+                val label = TextView(this@MainActivity).apply {
+                    text = item.title
+                    textSize = 10f
+                    gravity = Gravity.CENTER
+                    setTextColor(if (item == tab) 0xFFFFFFFF.toInt() else 0xFF68447D.toInt())
+                }
+                addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                 setOnClickListener { tab = item; buildNavigation(); render() }
             }
             CandyMotion.bindPressFeedback(button)
-            binding.navigationBar.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52)))
+            binding.navigationBar.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(58)))
         }
     }
 
@@ -374,8 +398,9 @@ class MainActivity : ComponentActivity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = candyShape(0xFFFFFFFF.toInt(), 0xFFF0D9F0.toInt(), 19)
-            elevation = dp(2).toFloat()
+            background = candyDrawable("panels/candy-panel-ui-kit/png/panel-window@2x.png")
+                ?: candyShape(0xFFFFF8FC.toInt(), 0xFFF0D9F0.toInt(), 19)
+            elevation = dp(3).toFloat()
         }
         val heading = TextView(this).apply { text = title; textSize = 17f; setTypeface(null, Typeface.BOLD); setTextColor(0xFF50365F.toInt()) }
         val body = TextView(this).apply { text = subtitle; textSize = 13f; setTextColor(0xFF866D91.toInt()); setPadding(0, dp(6), 0, 0) }
@@ -388,7 +413,8 @@ class MainActivity : ComponentActivity() {
     private fun action(root: LinearLayout, label: String, color: Int, onClick: () -> Unit) {
         val button = Button(this).apply {
             text = label; isAllCaps = false; textSize = 14f; setTextColor(0xFFFFFFFF.toInt())
-            background = candyShape(color, shadeColor(color), 26)
+            background = candyDrawable("panels/candy-panel-ui-kit/png/button-default@2x.png")
+                ?: candyShape(color, shadeColor(color), 26)
             elevation = dp(4).toFloat()
             setPadding(dp(14), dp(8), dp(14), dp(8))
             setOnClickListener { onClick() }
@@ -398,6 +424,16 @@ class MainActivity : ComponentActivity() {
         params.bottomMargin = dp(9)
         root.addView(button, params)
     }
+
+    private fun candyDrawable(path: String): Drawable? = runCatching {
+        assets.open("candy_ui/$path").use { stream ->
+            val bitmap = BitmapFactory.decodeStream(stream) ?: return@runCatching null
+            BitmapDrawable(resources, bitmap).apply {
+                gravity = Gravity.FILL
+                isFilterBitmap = true
+            }
+        }
+    }.getOrNull()
 
     private fun candyShape(fill: Int, stroke: Int, radiusDp: Int): GradientDrawable =
         GradientDrawable().apply {
