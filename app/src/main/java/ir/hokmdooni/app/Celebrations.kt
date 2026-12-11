@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,7 +64,7 @@ private fun makeParticles(count: Int, seed: Long): List<Particle> {
         Particle(
             x = rnd.nextFloat(),
             delay = rnd.nextFloat() * 0.35f,
-            size = 10f + rnd.nextFloat() * 16f,
+            size = 0.018f + rnd.nextFloat() * 0.016f,
             color = colors[rnd.nextInt(colors.size)],
             spin = 2f + rnd.nextFloat() * 3f,
             phase = rnd.nextFloat() * 6.28f,
@@ -79,14 +80,16 @@ private fun ConfettiLayer(progress: Float, seed: Long, count: Int) {
         particles.forEach { p ->
             val t = ((progress - p.delay) / (1f - p.delay)).coerceIn(0f, 1f)
             if (t <= 0f) return@forEach
-            val y = -40f + (size.height + 140f) * t
-            val x = p.x * size.width + sin(t * 6f + p.phase) * 34f
+            val minDimension = size.minDimension
+            val y = -size.height * 0.06f + (size.height * 1.12f) * t
+            val x = p.x * size.width + sin(t * 6f + p.phase) * size.width * 0.035f
+            val particleSize = p.size * minDimension
             rotate(degrees = p.spin * t * 360f, pivot = Offset(x, y)) {
                 if (p.circle) {
-                    drawCircle(color = p.color, radius = p.size / 2f, center = Offset(x, y))
+                    drawCircle(color = p.color, radius = particleSize / 2f, center = Offset(x, y))
                 } else {
-                    drawRect(color = p.color, topLeft = Offset(x - p.size / 2f, y - p.size / 2f),
-                        size = Size(p.size, p.size * 1.5f))
+                    drawRect(color = p.color, topLeft = Offset(x - particleSize / 2f, y - particleSize / 2f),
+                        size = Size(particleSize, particleSize * 1.5f))
                 }
             }
         }
@@ -103,9 +106,9 @@ private fun RingLayer(progress: Float, color: Color) {
             if (t <= 0f) return@forEach
             drawCircle(
                 color = color.copy(alpha = (1f - t) * 0.8f),
-                radius = 70f + t * 340f,
+                radius = size.minDimension * (0.09f + t * 0.48f),
                 center = Offset(cx, cy),
-                style = Stroke(width = 10f)
+                style = Stroke(width = size.minDimension * 0.018f)
             )
         }
     }
@@ -141,6 +144,9 @@ fun CelebrationOverlay(
     onNewMatch: () -> Unit
 ) {
     val kind = celebration.kind
+    val density = LocalDensity.current
+    val handTravelPx = with(density) { 130.dp.toPx() }
+    val trophyDropPx = with(density) { 620.dp.toPx() }
     val progress = remember(celebration.id) { Animatable(0f) }
     val drop = remember(celebration.id) { Animatable(0f) }
     val banner = remember(celebration.id) { Animatable(0f) }
@@ -150,7 +156,14 @@ fun CelebrationOverlay(
         progress.snapTo(0f); drop.snapTo(0f); banner.snapTo(0f); float.snapTo(0f)
         when (kind) {
             CelebrationKind.HAND -> {
-                float.animateTo(1f, tween(1000, easing = LinearEasing))
+                float.animateTo(1f, keyframes {
+                    durationMillis = 1100
+                    0f at 0
+                    1.12f at 180
+                    0.88f at 330
+                    1f at 520
+                    1f at 1100
+                })
                 onDismiss()
             }
             CelebrationKind.KOT -> {
@@ -172,6 +185,8 @@ fun CelebrationOverlay(
             CelebrationKind.GAME -> {
                 drop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow))
                 launch { progress.animateTo(1f, tween(5000, easing = LinearEasing)) }
+                delay(360)
+                banner.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
             }
         }
     }
@@ -185,9 +200,9 @@ fun CelebrationOverlay(
                     fontWeight = FontWeight.Black,
                     fontSize = 46.sp,
                     modifier = Modifier.graphicsLayer {
-                        translationY = -130f * float.value
-                        alpha = 1f - float.value
-                        val s = 0.6f + 0.6f * float.value
+                        translationY = -handTravelPx * float.value
+                        alpha = (1f - float.value * 0.82f).coerceIn(0f, 1f)
+                        val s = 0.72f + 0.38f * float.value
                         scaleX = s; scaleY = s
                     }
                 )
@@ -204,7 +219,7 @@ fun CelebrationOverlay(
                         if (isHakem) HokmIcon.Hakem else HokmIcon.Kot,
                         if (isHakem) 180.dp else 156.dp,
                         modifier = Modifier.graphicsLayer {
-                            translationY = -620f * (1f - drop.value)
+                            translationY = -trophyDropPx * (1f - drop.value)
                             rotationZ = -22f * (1f - drop.value)
                             val s = 0.35f + 0.65f * drop.value
                             scaleX = s; scaleY = s
@@ -217,6 +232,7 @@ fun CelebrationOverlay(
                     modifier = Modifier.align(Alignment.Center).offset(y = 150.dp).graphicsLayer {
                         val s = banner.value
                         scaleX = s; scaleY = s
+                        alpha = banner.value
                     }
                 ) {
                     Text(
@@ -235,7 +251,11 @@ fun CelebrationOverlay(
                 RotatingRays(HokmPalette.Gold)
                 ConfettiLayer(progress.value, celebration.id, 90)
                 Column(
-                    Modifier.fillMaxSize(),
+                    Modifier.fillMaxSize().graphicsLayer {
+                        alpha = banner.value
+                        scaleX = 0.92f + 0.08f * banner.value
+                        scaleY = 0.92f + 0.08f * banner.value
+                    },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
