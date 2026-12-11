@@ -3,6 +3,7 @@ package ir.hokmdooni.app
 import android.app.AlertDialog
 import android.os.Bundle
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -373,7 +374,8 @@ class MainActivity : ComponentActivity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(14))
-            setBackgroundColor(0xFFFFFFFF.toInt())
+            background = candyShape(0xFFFFFFFF.toInt(), 0xFFF0D9F0.toInt(), 19)
+            elevation = dp(2).toFloat()
         }
         val heading = TextView(this).apply { text = title; textSize = 17f; setTypeface(null, Typeface.BOLD); setTextColor(0xFF50365F.toInt()) }
         val body = TextView(this).apply { text = subtitle; textSize = 13f; setTextColor(0xFF866D91.toInt()); setPadding(0, dp(6), 0, 0) }
@@ -386,12 +388,31 @@ class MainActivity : ComponentActivity() {
     private fun action(root: LinearLayout, label: String, color: Int, onClick: () -> Unit) {
         val button = Button(this).apply {
             text = label; isAllCaps = false; textSize = 14f; setTextColor(0xFFFFFFFF.toInt())
-            setBackgroundColor(color); setOnClickListener { onClick() }
+            background = candyShape(color, shadeColor(color), 26)
+            elevation = dp(4).toFloat()
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setOnClickListener { onClick() }
         }
         CandyMotion.bindPressFeedback(button)
         val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54))
         params.bottomMargin = dp(9)
         root.addView(button, params)
+    }
+
+    private fun candyShape(fill: Int, stroke: Int, radiusDp: Int): GradientDrawable =
+        GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(radiusDp).toFloat()
+            setColor(fill)
+            setStroke(dp(2), stroke)
+        }
+
+    private fun shadeColor(color: Int): Int {
+        val a = (color ushr 24) and 0xFF
+        val r = (((color ushr 16) and 0xFF) * 0.72f).toInt()
+        val g = (((color ushr 8) and 0xFF) * 0.72f).toInt()
+        val b = ((color and 0xFF) * 0.72f).toInt()
+        return (a shl 24) or (r shl 16) or (g shl 8) or b
     }
 
     private fun matchWidth() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
