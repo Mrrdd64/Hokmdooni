@@ -88,7 +88,7 @@ private fun ConfettiLayer(progress: Float, seed: Long, count: Int) {
                 if (p.circle) {
                     drawCircle(color = p.color, radius = particleSize / 2f, center = Offset(x, y))
                 } else {
-                    drawRect(color = p.color, topLeft = Offset(x - p.size / 2f, y - p.size / 2f),
+                    drawRect(color = p.color, topLeft = Offset(x - particleSize / 2f, y - particleSize / 2f),
                         size = Size(particleSize, particleSize * 1.5f))
                 }
             }
