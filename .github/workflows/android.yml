@@ -47,7 +47,23 @@ jobs:
           unzip -oq /tmp/candy-progression.zip -d "$ROOT/progression"
           echo "Candy UI artwork fetched; archive contents:"
           find "$ROOT" -type f | sort
-          find "$ROOT" -type f -name '*.png' -print -quit | grep -q .
+          required_assets=(
+            "panels/candy-panel-ui-kit/png/panel-window@2x.png"
+            "panels/candy-panel-ui-kit/png/button-default@2x.png"
+            "navigation/candy-navigation-kit/png/tab-active@2x.png"
+            "navigation/candy-navigation-kit/png/tab-inactive@2x.png"
+            "modals/candy-modals/png/modal-info@2x.png"
+            "icons/candy-menu-icons-32/png/icon-home@2x.png"
+            "icons/candy-menu-icons-32/png/icon-star@2x.png"
+            "icons/candy-menu-icons-32/png/icon-user@2x.png"
+            "icons/candy-menu-icons-32/png/icon-shield@2x.png"
+            "icons/candy-menu-icons-32/png/icon-coin@2x.png"
+            "icons/candy-menu-icons-32/png/icon-trophy@2x.png"
+            "icons/candy-menu-icons-32/png/icon-refresh@2x.png"
+          )
+          for asset in "${required_assets[@]}"; do
+            test -s "$ROOT/$asset" || { echo "Missing required Candy UI asset: $asset" >&2; exit 1; }
+          done
       - name: Run game engine tests
         run: ./gradlew :core:game:test
       - name: Build debug APK
